@@ -1,12 +1,18 @@
 import { useState } from "react";
-import { Outlet, useNavigate } from "react-router";
+import { Menu, Search } from "lucide-react";
+import { Outlet, useLocation, useNavigate } from "react-router";
+import CommandPalette from "../components/CommandPalette";
 import Sidebar from "../components/Sidebar";
-import { Meta } from "../components/editorial";
-import { YEAR, pad } from "@/lib/format";
+import { adminNav } from "../data/adminNav";
+import { SHORTCUT_LABEL } from "@/lib/shortcut";
 
 export default function AdminLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const activeNavLabel =
+    adminNav.find((item) => pathname === item.to || pathname.startsWith(`${item.to}/`))?.label ?? "Workspace";
 
   function logout() {
     sessionStorage.removeItem("lms-admin");
@@ -14,37 +20,64 @@ export default function AdminLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen overflow-x-clip bg-paper">
       <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
-      <div className="overflow-x-clip md:pl-64">
-        <header className="sticky top-0 z-20 border-b border-border bg-background">
-          <div className="flex h-14 items-center justify-between px-5 sm:px-10 lg:px-16">
-            <div className="flex items-center gap-6">
+      <div className="md:pl-64">
+        <header className="sticky top-0 z-20 border-b border-hairline bg-surface">
+          <div className="flex h-14 items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
+            <div className="flex min-w-0 items-center gap-2">
               <button
                 type="button"
                 aria-label="Open navigation"
                 onClick={() => setMenuOpen(true)}
-                className="meta link-quiet text-foreground md:hidden"
+                className="-ml-2 grid min-h-11 min-w-11 place-items-center px-3 text-ink transition-colors duration-150 hover:bg-surface-subtle md:hidden"
               >
-                Menu
+                <Menu size={18} strokeWidth={1.5} aria-hidden="true" />
               </button>
-              <Meta className="hidden text-foreground sm:block">Teacher workspace</Meta>
-              <Meta className="hidden sm:block">
-                {pad(new Date().getMonth() + 1)} / {YEAR}
-              </Meta>
+              <nav aria-label="Breadcrumb" className="meta flex min-w-0 items-center gap-2">
+                <span className="hidden sm:inline">Teacher Workspace</span>
+                <span aria-hidden="true" className="hidden sm:inline">/</span>
+                <span aria-current="page" className="truncate text-ink">
+                  {activeNavLabel}
+                </span>
+              </nav>
             </div>
-            <div className="flex items-center gap-6">
-              <Meta className="hidden lg:block">6.9271° N, 79.8612° E</Meta>
-              <button type="button" onClick={logout} className="meta link-quiet text-foreground">
-                Log out ↗
+
+            <div className="flex shrink-0 items-center gap-1 sm:gap-3">
+              <button
+                type="button"
+                onClick={() => setPaletteOpen(true)}
+                className="hidden min-h-9 items-center gap-3 border border-hairline bg-paper px-3 text-xs text-stone transition-colors duration-150 hover:border-ink hover:text-ink sm:inline-flex"
+              >
+                <Search size={14} strokeWidth={1.5} aria-hidden="true" />
+                Search workspace…
+                <kbd className="border border-hairline bg-surface px-1.5 py-0.5 font-mono text-[10px] text-stone">
+                  {SHORTCUT_LABEL}
+                </kbd>
+              </button>
+              <button
+                type="button"
+                aria-label="Search workspace"
+                onClick={() => setPaletteOpen(true)}
+                className="grid min-h-11 min-w-11 place-items-center text-ink transition-colors duration-150 hover:bg-surface-subtle sm:hidden"
+              >
+                <Search size={18} strokeWidth={1.5} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={logout}
+                className="meta min-h-11 px-2 text-ink transition-colors duration-150 hover:text-danger"
+              >
+                Log out
               </button>
             </div>
           </div>
         </header>
-        <main className="mx-auto max-w-[1400px] px-5 pt-16 pb-24 sm:px-10 md:pt-24 lg:px-16">
+        <main className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6 md:py-8 lg:px-10">
           <Outlet />
         </main>
       </div>
+      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
     </div>
   );
 }

@@ -1,85 +1,196 @@
-import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router";
-import classroom from "../assets/teacher-classroom.jpg";
-import StatCard from "../components/StatCard";
 import StatusBadge from "../components/StatusBadge";
-import { FadeRise, Media, Meta, PageIntro, RevealText, Section } from "../components/editorial";
-import { announcements, grades, payments, students } from "../data/mockData";
+import WorkspaceHeader from "../components/WorkspaceHeader";
+import { Meta } from "../components/editorial";
+import { announcements, grades, payments, students, timetable } from "../data/mockData";
+
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+/** Next timetable entry from today's weekday onwards, wrapping to next week. */
+function findNextClass(today = new Date()) {
+  if (timetable.length === 0) return null;
+  const todayIndex = today.getDay();
+  const daysUntil = (entry) => (WEEKDAYS.indexOf(entry.day) - todayIndex + 7) % 7;
+  return [...timetable].sort((a, b) => daysUntil(a) - daysUntil(b))[0] ?? timetable[0];
+}
+
+function Kpi({ label, value, note, dot }) {
+  return (
+    <div className="bg-surface p-5 sm:p-6">
+      <div className="flex items-center gap-2">
+        {dot && <span aria-hidden="true" className={`size-1.5 ${dot}`} />}
+        <Meta>{label}</Meta>
+      </div>
+      <p className="mt-4 text-4xl leading-none font-medium tracking-tight text-ink tabular-nums">{value}</p>
+      <p className="mt-2 text-sm text-stone tabular-nums">{note}</p>
+    </div>
+  );
+}
+
+function Panel({ title, linkTo, linkLabel, children, className = "" }) {
+  return (
+    <section className={`surface-card flex flex-col ${className}`}>
+      <div className="flex items-center justify-between gap-4 border-b border-hairline py-1 pr-2 pl-5">
+        <h2 className="meta text-ink">{title}</h2>
+        <Link
+          to={linkTo}
+          className="meta inline-flex min-h-10 shrink-0 items-center px-3 whitespace-nowrap text-brand transition-colors duration-150 hover:bg-brand-soft"
+        >
+          {linkLabel} →
+        </Link>
+      </div>
+      {children}
+    </section>
+  );
+}
 
 export default function Dashboard() {
   const totalStudents = grades.reduce((sum, grade) => sum + grade.students, 0);
-  const paid = payments.filter((payment) => payment.status === "Paid").length;
-  const published = announcements.filter((item) => item.status === "Published").length;
+  const paidCount = payments.filter((payment) => payment.status === "Paid").length;
+  const pendingCount = payments.filter((payment) => payment.status === "Pending").length;
+  const unpaidCount = payments.filter((payment) => payment.status === "Unpaid").length;
+  const publishedCount = announcements.filter((item) => item.status === "Published").length;
+  const collected = payments.length ? Math.round((paidCount / payments.length) * 100) : 0;
+  const attention = payments.filter((payment) => payment.status !== "Paid");
+
+  const next = findNextClass();
+  const nextGrade = next ? grades.find((grade) => grade.id === next.grade) : null;
 
   return (
     <div>
-      <PageIntro
+      <WorkspaceHeader
         index="01"
         eyebrow="Overview"
-        title="Good morning, Teacher."
-        description="The current picture across every class group, payment and notice."
+        title="Workspace overview"
+        description="Live snapshot of enrollments, monthly collections, and upcoming sessions."
+        action={
+          <Link to="/payments" className="btn">
+            Review payments
+          </Link>
+        }
       />
 
-      <section className="grid gap-x-6 gap-y-14 rhythm-b sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Total students" value={totalStudents} note="Across Grades 6–13" />
-        <StatCard label="Active grades" value={grades.length} note="Eight class groups" delay={80} />
-        <StatCard label="Payments recorded" value={`${paid}/${payments.length}`} note="September sample" delay={160} />
-        <StatCard label="Published notices" value={published} note="Visible in mock data" delay={240} />
+      {/* 1px hairline bento: gap-px over a hairline ground draws exact internal rules. */}
+      <section
+        aria-label="Key figures"
+        className="mt-6 grid grid-cols-1 gap-px border border-hairline bg-hairline sm:grid-cols-2 xl:grid-cols-4"
+      >
+        <Kpi label="Total students" value={totalStudents} note={`Across ${grades.length} grades`} />
+        <Kpi
+          label="Paid this month"
+          value={`${paidCount}/${payments.length}`}
+          note={`${collected}% collected`}
+          dot="bg-success-dot"
+        />
+        <Kpi
+          label="Needs attention"
+          value={pendingCount + unpaidCount}
+          note={`${pendingCount} pending · ${unpaidCount} unpaid`}
+          dot="bg-warning-dot"
+        />
+        <Kpi
+          label="Published notices"
+          value={publishedCount}
+          note={`${announcements.length} total notices`}
+          dot="bg-brand"
+        />
       </section>
 
-      <Section index="02" label="Recent students" note="Mock records">
-        <ul className="border-t border-foreground">
-          {students.slice(0, 4).map((student, index) => (
-            <FadeRise
-              as="li"
-              key={student.id}
-              delay={index * 70}
-              className="grid grid-cols-[2.5rem_1fr_auto] items-baseline gap-4 border-b border-border py-5"
-            >
-              <Meta>{String(index + 1).padStart(2, "0")}</Meta>
-              <div className="min-w-0">
-                <p className="truncate text-xl font-medium tracking-tight md:text-2xl">{student.name}</p>
-                <Meta className="mt-1">Grade {student.grade}</Meta>
-              </div>
-              <StatusBadge value={student.status} />
-            </FadeRise>
-          ))}
-        </ul>
-        <Link to="/students" className="meta link-quiet mt-6 inline-flex items-center gap-2 text-foreground">
-          All students <ArrowUpRight size={12} strokeWidth={1.5} />
-        </Link>
-      </Section>
+      <div className="mt-6 grid gap-6 lg:grid-cols-12">
+        <Panel
+          title="Payments requiring attention"
+          linkTo="/payments"
+          linkLabel="All payments"
+          className="lg:col-span-7"
+        >
+          {attention.length === 0 ? (
+            <p className="px-5 py-8 text-sm text-stone">Every payment this month is collected.</p>
+          ) : (
+            <ul>
+              {attention.map((payment) => (
+                <li
+                  key={payment.id}
+                  className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 border-b border-hairline px-5 py-3 last:border-b-0 sm:grid-cols-[1fr_auto_auto]"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-ink">{payment.student}</p>
+                    <p className="text-xs text-stone tabular-nums">
+                      Grade {payment.grade} · {payment.month}
+                    </p>
+                  </div>
+                  <p className="text-right text-sm text-ink tabular-nums">{payment.amount}</p>
+                  <div className="col-span-2 sm:col-span-1 sm:justify-self-end">
+                    <StatusBadge value={payment.status} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
 
-      <Section index="03" label="Next class" note="Wednesday" tone="obsidian" className="-mb-24">
-        <div className="grid gap-10 lg:grid-cols-9 lg:gap-6">
-          <div className="lg:col-span-4">
-            <RevealText as="h2" className="display text-6xl md:text-8xl">
-              Grade 8
-            </RevealText>
-            <FadeRise delay={200} className="mt-8 space-y-4 border-t border-border pt-4">
-              <div className="flex justify-between gap-4">
-                <Meta>Time</Meta>
-                <Meta className="text-foreground">16:00 — 18:00</Meta>
+        <Panel title="Recent students" linkTo="/students" linkLabel="All students" className="lg:col-span-5">
+          <ul>
+            {students.slice(0, 5).map((student) => (
+              <li
+                key={student.id}
+                className="flex items-center justify-between gap-4 border-b border-hairline px-5 py-3 last:border-b-0"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-ink">{student.name}</p>
+                  <p className="text-xs text-stone tabular-nums">
+                    Grade {student.grade} · {student.phone}
+                  </p>
+                </div>
+                <StatusBadge value={student.status} />
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      </div>
+
+      <section aria-labelledby="next-class-title" className="obsidian mt-6 border border-hairline p-6 sm:p-8">
+        {next ? (
+          <div className="grid gap-8 md:grid-cols-12 md:items-end">
+            <div className="md:col-span-7">
+              <Meta>Next scheduled class</Meta>
+              <h2 id="next-class-title" className="display-app mt-3 text-ink">
+                Grade {next.grade}
+              </h2>
+              <p className="mt-1.5 text-sm text-stone">{next.topic}</p>
+              <div className="mt-6 flex flex-wrap gap-2">
+                <Link to="/timetable" className="btn btn-ink">
+                  Open timetable →
+                </Link>
+                <Link to="/zoom-links" className="btn btn-ghost">
+                  Zoom links →
+                </Link>
               </div>
-              <div className="flex justify-between gap-4">
-                <Meta>Session</Meta>
-                <Meta className="text-foreground">Theory + questions</Meta>
-              </div>
-              <div className="flex justify-between gap-4">
-                <Meta>Enrolled</Meta>
-                <Meta className="text-foreground">51 students</Meta>
-              </div>
-            </FadeRise>
+            </div>
+            <dl className="md:col-span-5">
+              {[
+                ["Day", next.day],
+                ["Time", next.time],
+                ["Enrolled", nextGrade ? `${nextGrade.students} students` : "—"],
+              ].map(([term, value]) => (
+                <div key={term} className="flex items-baseline justify-between gap-4 border-b border-hairline py-2.5">
+                  <dt className="meta">{term}</dt>
+                  <dd className="meta text-ink tabular-nums">{value}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
-          <figure className="group lg:col-span-5">
-            <Media src={classroom} alt="Classroom" ratio="aspect-[4/3]" delay={150} />
-            <figcaption className="meta mt-3 flex justify-between">
-              <span>Fig. 01 — Classroom</span>
-              <span>4:3</span>
-            </figcaption>
-          </figure>
-        </div>
-      </Section>
+        ) : (
+          <>
+            <Meta>Next scheduled class</Meta>
+            <h2 id="next-class-title" className="display-app mt-3 text-ink">
+              No classes scheduled
+            </h2>
+            <Link to="/timetable" className="btn btn-ink mt-6">
+              Add a class →
+            </Link>
+          </>
+        )}
+      </section>
     </div>
   );
 }

@@ -19,14 +19,7 @@ const studentFilters = [
 const columns = [
   { key: "name", label: "Student" },
   { key: "phone", label: "Phone" },
-  {
-    key: "grade",
-    label: "Grade",
-    type: "select",
-    required: true,
-    options: gradeOptions,
-    validate: validateGrade,
-  },
+  { key: "grade", label: "Grade", grade: true },
   { key: "status", label: "September payment", badge: true },
 ];
 const fields = [

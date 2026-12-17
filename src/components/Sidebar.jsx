@@ -1,8 +1,8 @@
+import { X } from "lucide-react";
 import { NavLink } from "react-router";
 import { adminNav as items } from "../data/adminNav";
-import { Meta } from "./editorial";
 import { pad } from "@/lib/format";
-
+import { Tag } from "./editorial";
 
 export default function Sidebar({ open, onClose }) {
   return (
@@ -12,52 +12,50 @@ export default function Sidebar({ open, onClose }) {
           type="button"
           aria-label="Close navigation"
           onClick={onClose}
-          className="overlay-in fixed inset-0 z-30 bg-foreground/30 md:hidden"
+          className="overlay-in fixed inset-0 z-30 bg-ink/30 md:hidden"
         />
       )}
       <aside
-        className={`drawer fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-border bg-background md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-hairline bg-surface transition-transform duration-[180ms] ease-inertia md:translate-x-0 ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex h-14 items-center justify-between border-b border-border px-6">
-          <span className="text-[15px] font-medium tracking-tight">LessonFlow</span>
+        <div className="flex h-14 shrink-0 items-center justify-between border-b border-hairline px-5">
+          <span className="flex items-center gap-2.5">
+            <span aria-hidden="true" className="size-2.5 bg-brand" />
+            <span className="text-[15px] font-medium tracking-tight text-ink">LessonFlow</span>
+          </span>
           <button
             type="button"
             aria-label="Close menu"
             onClick={onClose}
-            className="meta link-quiet text-foreground md:hidden"
+            className="-mr-3 grid min-h-11 min-w-11 place-items-center text-ink transition-colors duration-150 hover:bg-surface-subtle md:hidden"
           >
-            Close
+            <X size={18} strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-6 py-10">
-          <Meta className="mb-6">Index</Meta>
-          <ul>
+        <nav aria-label="Workspace" className="flex-1 overflow-y-auto px-3 py-5">
+          <ul className="space-y-0.5">
             {items.map(({ to, label }, index) => (
               <li key={to}>
                 <NavLink
                   to={to}
                   onClick={onClose}
                   className={({ isActive }) =>
-                    `group flex items-baseline gap-4 py-2 text-[15px] tracking-tight ${
-                      isActive ? "text-foreground" : "text-muted-foreground"
+                    `flex min-h-10 items-center gap-3 border-l-2 px-3 text-sm font-medium transition-colors duration-150 ${
+                      isActive
+                        ? "border-brand bg-brand-soft text-brand"
+                        : "border-transparent text-stone hover:bg-surface-subtle hover:text-ink"
                     }`
                   }
                 >
                   {({ isActive }) => (
                     <>
-                      <span className="meta w-5 shrink-0">{pad(index + 1)}</span>
-                      <span className="link-quiet relative">
-                        {label}
-                        <span
-                          aria-hidden="true"
-                          className={`absolute -bottom-0.5 left-0 h-px w-full origin-left bg-foreground transition-transform duration-700 ease-inertia ${
-                            isActive ? "scale-x-100" : "scale-x-0"
-                          }`}
-                        />
+                      <span className={`font-mono text-[11px] tabular-nums ${isActive ? "text-brand" : "text-stone"}`}>
+                        {pad(index + 1)}
                       </span>
+                      {label}
                     </>
                   )}
                 </NavLink>
@@ -66,9 +64,8 @@ export default function Sidebar({ open, onClose }) {
           </ul>
         </nav>
 
-        <div className="border-t border-border px-6 py-5">
-          <Meta className="text-foreground">Mock data mode</Meta>
-          <Meta className="mt-1">No database connected</Meta>
+        <div className="shrink-0 border-t border-hairline px-5 py-4">
+          <Tag tone="neutral">Prototype · Local state</Tag>
         </div>
       </aside>
     </>

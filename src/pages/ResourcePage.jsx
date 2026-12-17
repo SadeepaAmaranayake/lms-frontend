@@ -1,7 +1,7 @@
 import { useState } from "react";
 import ConfirmDialog from "../components/ConfirmDialog";
 import DataTable from "../components/DataTable";
-import Modal from "../components/Modal";
+import Drawer from "../components/Drawer";
 import PageHeader from "../components/PageHeader";
 import ResourceForm from "../components/ResourceForm";
 import TableControls from "../components/TableControls";
@@ -21,6 +21,9 @@ export default function ResourcePage({
 }) {
   const [records, setRecords] = useState(() => rows);
   const [editor, setEditor] = useState(null);
+  // The drawer slides out after `editor` clears, so it renders from the last
+  // opened editor. `session` gives every open a fresh form (new React key).
+  const [formEditor, setFormEditor] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [notice, setNotice] = useState("");
 
@@ -87,7 +90,7 @@ export default function ResourcePage({
   );
 
   const initialValues =
-    editor?.row ??
+    formEditor?.row ??
     Object.fromEntries(
       fields.map((field) => [
         field.key,
@@ -121,14 +124,18 @@ export default function ResourcePage({
     setCurrentPage(1);
   }
 
-  function openCreateForm() {
+  function openEditor(nextEditor) {
     setNotice("");
-    setEditor({ mode: "create", row: null });
+    setEditor(nextEditor);
+    setFormEditor((current) => ({ ...nextEditor, session: (current?.session ?? 0) + 1 }));
+  }
+
+  function openCreateForm() {
+    openEditor({ mode: "create", row: null });
   }
 
   function openEditForm(row) {
-    setNotice("");
-    setEditor({ mode: "edit", row });
+    openEditor({ mode: "edit", row });
   }
 
   function saveRecord(values) {
@@ -176,6 +183,8 @@ export default function ResourcePage({
   const noMatches =
     records.length > 0 && filteredRecords.length === 0;
 
+  const isEditing = formEditor?.mode === "edit";
+
   return (
     <div>
       <PageHeader
@@ -187,21 +196,33 @@ export default function ResourcePage({
       />
 
       {notice && (
-        <p role="status" className="fade-rise meta mb-10 border-l border-foreground pl-4 text-foreground">
-          {notice}
-        </p>
+        <div
+          role="status"
+          className="mt-5 flex items-center justify-between gap-4 border border-l-2 border-success-border border-l-success bg-success-soft py-1 pr-1 pl-4 text-sm text-success"
+        >
+          <span className="py-2">{notice}</span>
+          <button
+            type="button"
+            onClick={() => setNotice("")}
+            className="meta min-h-9 shrink-0 px-2 text-success transition-colors duration-150 hover:bg-success-border/40"
+          >
+            Dismiss
+          </button>
+        </div>
       )}
 
-      <TableControls
-        searchValue={search}
-        onSearchChange={handleSearchChange}
-        searchPlaceholder={searchPlaceholder}
-        filters={filters}
-        filterValues={filterValues}
-        onFilterChange={handleFilterChange}
-      />
+      <div className="mt-5">
+        <TableControls
+          searchValue={search}
+          onSearchChange={handleSearchChange}
+          searchPlaceholder={searchPlaceholder}
+          filters={filters}
+          filterValues={filterValues}
+          onFilterChange={handleFilterChange}
+        />
+      </div>
 
-      <div className="mt-16">
+      <div className="mt-5">
         <DataTable
           columns={columns}
           rows={paginatedRecords}
@@ -215,64 +236,59 @@ export default function ResourcePage({
               : `No ${title.toLowerCase()} yet`
           }
         />
-      </div>
 
-      <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-baseline sm:justify-between">
-        <p className="meta">
-          {String(paginatedRecords.length).padStart(2, "0")} of{" "}
-          {String(filteredRecords.length).padStart(2, "0")} records
-        </p>
+        <div className="flex flex-col gap-3 border-x border-b border-hairline bg-paper px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="meta tabular-nums">
+            Showing {paginatedRecords.length} of {filteredRecords.length} records
+          </p>
 
-        <div className="meta flex items-baseline gap-6 text-foreground">
-          <button
-            type="button"
-            disabled={visiblePage === 1}
-            onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
-            className="link-quiet disabled:cursor-not-allowed disabled:opacity-30"
-          >
-            ← Prev
-          </button>
-
-          <span className="text-muted-foreground">
-            {String(visiblePage).padStart(2, "0")} / {String(totalPages).padStart(2, "0")}
-          </span>
-
-          <button
-            type="button"
-            disabled={visiblePage === totalPages}
-            onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
-            className="link-quiet disabled:cursor-not-allowed disabled:opacity-30"
-          >
-            Next →
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={visiblePage === 1}
+              onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+              className="meta min-h-10 border border-hairline bg-surface px-3 text-ink transition-colors duration-150 hover:border-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-hairline"
+            >
+              ← Prev
+            </button>
+            <span className="meta px-2 tabular-nums">
+              {visiblePage} / {totalPages}
+            </span>
+            <button
+              type="button"
+              disabled={visiblePage === totalPages}
+              onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
+              className="meta min-h-10 border border-hairline bg-surface px-3 text-ink transition-colors duration-150 hover:border-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-hairline"
+            >
+              Next →
+            </button>
+          </div>
         </div>
       </div>
 
-      <p className="meta mt-24 border-t border-border pt-4">
-        Changes are temporary and reset when the page reloads.
-      </p>
+      <p className="meta mt-4">Changes are temporary and reset when the page reloads.</p>
 
-      <Modal
+      <Drawer
         open={Boolean(editor)}
-        title={editor?.mode === "edit" ? `Edit ${title}` : action}
-        description="This form currently changes temporary browser data only."
+        eyebrow={isEditing ? "Edit record" : "New record"}
+        title={isEditing ? `Edit ${title}` : action}
+        description="Changes update local prototype data until backend APIs are connected."
+        width="md"
         onClose={() => setEditor(null)}
       >
-        {editor && (
+        {formEditor && (
           <ResourceForm
-            key={`${editor.mode}-${editor.row?.id ?? "new"}`}
+            key={`${formEditor.mode}-${formEditor.row?.id ?? "new"}-${formEditor.session}`}
             fields={fields}
             initialValues={initialValues}
             records={records}
-            editingId={editor.row?.id ?? null}
+            editingId={formEditor.row?.id ?? null}
             onSubmit={saveRecord}
             onCancel={() => setEditor(null)}
-            submitLabel={
-              editor.mode === "edit" ? "Save changes" : action
-            }
+            submitLabel={isEditing ? "Save changes" : action}
           />
         )}
-      </Modal>
+      </Drawer>
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}

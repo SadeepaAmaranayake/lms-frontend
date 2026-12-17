@@ -1,8 +1,8 @@
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router";
 import PageHeader from "../components/PageHeader";
-import { FadeRise, Meta } from "../components/editorial";
 import { grades } from "../data/mockData";
+import { pad } from "@/lib/format";
 
 export default function Grades() {
   return (
@@ -13,31 +13,31 @@ export default function Grades() {
         description="Open a grade to review its students, schedule and content."
       />
 
-      <ul className="border-t border-foreground">
-        {grades.map((grade, index) => (
-          <FadeRise as="li" key={grade.id} delay={index * 60}>
+      <ul className="mt-6 grid grid-cols-1 gap-px border border-hairline bg-hairline sm:grid-cols-2 lg:grid-cols-4">
+        {grades.map((grade) => (
+          <li key={grade.id} className="bg-surface">
             <Link
               to={`/grades/${grade.id}`}
-              className="group grid grid-cols-[4rem_1fr_auto] items-baseline gap-4 border-b border-border py-6 md:grid-cols-12 md:gap-6 md:py-8"
+              className="group block p-5 transition-colors duration-150 hover:bg-surface-subtle"
             >
-              <span className="display text-4xl tabular-nums text-muted-foreground md:col-span-2 md:text-6xl">
-                {String(grade.id).padStart(2, "0")}
-              </span>
-              <span className="min-w-0 md:col-span-5">
-                <span className="block text-2xl font-medium tracking-tight transition-transform duration-700 ease-inertia group-hover:translate-x-2 md:text-3xl">
-                  {grade.name}
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[11px] tracking-[0.06em] text-brand tabular-nums">
+                  {pad(grade.id)}
                 </span>
-                <Meta className="mt-2 md:hidden">{grade.students} students</Meta>
-              </span>
-              <Meta className="hidden md:col-span-2 md:block">{grade.students} students</Meta>
-              <Meta className="hidden md:col-span-2 md:block">{grade.nextClass}</Meta>
-              <ArrowUpRight
-                size={20}
-                strokeWidth={1.25}
-                className="justify-self-end transition-transform duration-700 ease-inertia group-hover:translate-x-1 group-hover:-translate-y-1 md:col-span-1"
-              />
+                <ArrowUpRight
+                  size={16}
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                  className="text-stone transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink"
+                />
+              </div>
+              <h2 className="mt-6 text-xl font-medium tracking-tight text-ink">Grade {grade.id}</h2>
+              <div className="meta mt-5 flex justify-between gap-3 border-t border-hairline pt-3 tabular-nums">
+                <span>{grade.students} students</span>
+                <span>{grade.nextClass}</span>
+              </div>
             </Link>
-          </FadeRise>
+          </li>
         ))}
       </ul>
     </div>
