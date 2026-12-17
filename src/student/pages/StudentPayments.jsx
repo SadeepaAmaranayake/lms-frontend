@@ -1,60 +1,121 @@
+import { Upload } from "lucide-react";
 import { useState } from "react";
+import { useSearchParams } from "react-router";
 import DevStateControls from "../../components/DevStateControls";
 import PageState from "../../components/PageState";
 import useLanguage from "../../i18n/useLanguage";
 import PaymentStatus from "../components/PaymentStatus";
 import SearchField from "../components/SearchField";
+import SlipUploadDrawer from "../components/SlipUploadDrawer";
 import StudentPageHeader from "../components/StudentPageHeader";
 import { getStudentById } from "../data/studentMockData";
+import { formatLkr } from "../lib/catalog";
+
+const COLUMNS = ["period", "amount", "status", "date", "reference"];
 
 export default function StudentPayments() {
+  const { t } = useLanguage();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const student = getStudentById(sessionStorage.getItem("student-id"));
   const [pageState, setPageState] = useState("success");
   const [search, setSearch] = useState("");
-  const { t } = useLanguage();
-  const student = getStudentById(sessionStorage.getItem("student-id"));
-  const filteredPayments = student.payments.filter((payment) =>
-    `${payment.month} ${payment.year} ${payment.reference}`.toLowerCase().includes(search.toLowerCase()),
+  const [payments, setPayments] = useState(() => student.payments);
+  // The dashboard's "Submit slip →" link deep-links straight into the drawer.
+  const [slipOpen, setSlipOpen] = useState(() => searchParams.get("action") === "submit-slip");
+  const [submitted, setSubmitted] = useState(null);
+
+  const periodLabel = (payment) => `${t(payment.month.toLowerCase())} ${payment.year}`;
+  const searchText = search.trim().toLowerCase();
+  const filteredPayments = payments.filter((payment) =>
+    `${payment.month} ${periodLabel(payment)} ${payment.reference}`.toLowerCase().includes(searchText),
   );
-  const contentState =
-    student.payments.length === 0 ? "empty" : filteredPayments.length === 0 ? "no-results" : "success";
+  const contentState = payments.length === 0 ? "empty" : filteredPayments.length === 0 ? "no-results" : "success";
   const visibleState = pageState === "success" ? contentState : pageState;
+
+  function closeSlip() {
+    setSlipOpen(false);
+    if (searchParams.has("action")) setSearchParams({}, { replace: true });
+  }
+
+  function handleSubmitSlip(record) {
+    setPayments((current) => [record, ...current]);
+    setSearch("");
+    setSubmitted(record);
+  }
 
   return (
     <div>
-      <StudentPageHeader eyebrow={t("studentPortal")} title={t("payments")} description={t("paymentsDescription")} />
+      <StudentPageHeader
+        eyebrow={t("studentPortal")}
+        title={t("payments")}
+        description={t("paymentsDescription")}
+        action={
+          <button type="button" onClick={() => setSlipOpen(true)} className="btn">
+            <Upload size={16} strokeWidth={1.5} aria-hidden="true" />
+            {t("submitSlip")}
+          </button>
+        }
+      />
 
-      <DevStateControls value={pageState} onChange={setPageState} />
-      <SearchField id="payment-search" label={t("searchPayments")} value={search} onChange={setSearch} placeholder={t("searchPayments")} />
+      <div className="mt-6">
+        <DevStateControls value={pageState} onChange={setPageState} />
+      </div>
 
-      <div className="mt-16">
+      {submitted && (
+        <div
+          role="status"
+          className="mb-4 flex flex-wrap items-center justify-between gap-x-4 border border-success-border border-l-2 border-l-success bg-success-soft py-1 pr-1 pl-4 text-sm text-success"
+        >
+          <p className="py-2">{t("slipSubmitted", { period: periodLabel(submitted) })}</p>
+          <button
+            type="button"
+            onClick={() => setSubmitted(null)}
+            className="meta min-h-11 px-3 text-success transition-colors duration-150 hover:bg-success/10"
+          >
+            {t("dismiss")}
+          </button>
+        </div>
+      )}
+
+      <SearchField
+        id="payment-search"
+        label={t("searchPayments")}
+        value={search}
+        onChange={setSearch}
+        placeholder={t("searchPayments")}
+      />
+
+      <div className="mt-6">
         <PageState state={visibleState} onRetry={() => setPageState("success")}>
-          <div className="overflow-x-auto">
+          <div className="surface-card overflow-x-auto">
             <table className="w-full min-w-[640px] text-left">
-              <thead>
-                <tr className="border-b border-foreground">
-                  {["period", "amount", "status", "date", "reference"].map((key) => (
-                    <th key={key} className="meta py-3 pr-6 font-normal">
+              <thead className="border-b border-hairline bg-paper">
+                <tr>
+                  {COLUMNS.map((key) => (
+                    <th key={key} scope="col" className="meta px-5 py-3 font-normal">
                       {t(key)}
                     </th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {filteredPayments.map((payment, index) => (
+                {filteredPayments.map((payment) => (
                   <tr
                     key={payment.id}
-                    className="fade-rise border-b border-border"
-                    style={{ "--reveal-delay": `${index * 50}ms` }}
+                    className="border-b border-hairline transition-colors duration-150 last:border-b-0 hover:bg-surface-subtle/60"
                   >
-                    <td className="py-5 pr-6 text-[15px] font-medium tracking-tight">
-                      {t(payment.month.toLowerCase())} {payment.year}
-                    </td>
-                    <td className="py-5 pr-6 text-[15px] tabular-nums">LKR {payment.amount.toLocaleString()}</td>
-                    <td className="py-5 pr-6">
+                    <td className="px-5 py-3.5 text-sm font-medium text-ink">{periodLabel(payment)}</td>
+                    <td className="px-5 py-3.5 text-sm text-ink tabular-nums">{formatLkr(payment.amount)}</td>
+                    <td className="px-5 py-3.5">
                       <PaymentStatus status={payment.status} />
                     </td>
-                    <td className="meta py-5 pr-6">{payment.paymentDate}</td>
-                    <td className="meta py-5 pr-6">{payment.reference}</td>
+                    <td className="px-5 py-3.5 text-sm text-stone tabular-nums">{payment.paymentDate}</td>
+                    <td className="px-5 py-3.5 text-sm text-stone">
+                      <span className="font-mono text-xs text-ink">{payment.reference}</span>
+                      {payment.slipFileName && (
+                        <span className="mt-0.5 block max-w-[14rem] truncate text-xs">{payment.slipFileName}</span>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -62,6 +123,8 @@ export default function StudentPayments() {
           </div>
         </PageState>
       </div>
+
+      <SlipUploadDrawer open={slipOpen} onClose={closeSlip} onSubmitSlip={handleSubmitSlip} />
     </div>
   );
 }

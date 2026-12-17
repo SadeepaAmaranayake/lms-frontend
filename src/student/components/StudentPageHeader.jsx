@@ -1,17 +1,21 @@
 import { useLocation } from "react-router";
-import { PageIntro } from "../../components/editorial";
+import WorkspaceHeader from "../../components/WorkspaceHeader";
 import { studentIndex } from "../data/studentNav";
 
-export default function StudentPageHeader({ eyebrow, title, description, aside }) {
+/** Student pages share the admin WorkspaceHeader; the index comes from the nav order. */
+export default function StudentPageHeader({ eyebrow, title, description, aside, action, children }) {
   const { pathname } = useLocation();
 
   return (
-    <PageIntro
+    <WorkspaceHeader
       index={studentIndex(pathname)}
       eyebrow={eyebrow}
       title={title}
       description={description}
-      aside={aside}
-    />
+      meta={aside}
+      action={action}
+    >
+      {children}
+    </WorkspaceHeader>
   );
 }

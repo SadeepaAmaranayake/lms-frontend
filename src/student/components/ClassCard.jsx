@@ -1,34 +1,38 @@
-import { ArrowUpRight } from "lucide-react";
-import { FadeRise, Meta } from "../../components/editorial";
+import { Video } from "lucide-react";
+import { Meta, Tag } from "../../components/editorial";
 import useLanguage from "../../i18n/useLanguage";
+import { subjectLabel } from "../lib/catalog";
 
-export default function ClassCard({ classItem, onJoin, delay = 0 }) {
+export default function ClassCard({ classItem, onJoin }) {
   const { t } = useLanguage();
 
   return (
-    <FadeRise as="article" delay={delay} className="border-t border-foreground pt-4">
-      <div className="flex items-baseline justify-between gap-4">
-        <Meta className="text-foreground">{t("grade", { grade: classItem.grade })}</Meta>
-        <Meta>{classItem.date}</Meta>
-      </div>
-      <h2 className="display mt-8 text-4xl md:text-5xl">{classItem.subject}</h2>
-      <p className="mt-3 text-muted-foreground">{classItem.teacher}</p>
-
-      <div className="mt-8 flex flex-wrap items-baseline justify-between gap-4 border-t border-border pt-4">
-        <Meta>{classItem.time}</Meta>
+    <article className="surface-card flex flex-col p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Meta className="text-ink">
+          {t("grade", { grade: classItem.grade })} · <span className="tabular-nums">{classItem.date}</span>
+        </Meta>
         {classItem.zoomAvailable ? (
-          <button
-            type="button"
-            onClick={() => onJoin(classItem)}
-            className="meta link-quiet group inline-flex items-center gap-2 text-foreground"
-          >
-            {t("openZoom")}
-            <ArrowUpRight size={12} strokeWidth={1.5} className="transition-transform duration-700 ease-inertia group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </button>
+          <Tag tone="success">{t("liveNow")}</Tag>
         ) : (
-          <Meta>{t("zoomUnavailable")}</Meta>
+          <Tag tone="neutral">{t("upcoming")}</Tag>
         )}
       </div>
-    </FadeRise>
+
+      <h2 className="mt-4 text-xl font-medium tracking-tight text-ink">{subjectLabel(t, classItem.subject)}</h2>
+      <p className="mt-1 text-sm text-stone">{classItem.teacher}</p>
+
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4">
+        <span className="text-sm font-medium text-ink tabular-nums">{classItem.time}</span>
+        {classItem.zoomAvailable ? (
+          <button type="button" onClick={() => onJoin(classItem)} className="btn">
+            <Video size={16} strokeWidth={1.5} aria-hidden="true" />
+            {t("joinClass")}
+          </button>
+        ) : (
+          <Tag tone="neutral">{t("linkNotReady")}</Tag>
+        )}
+      </div>
+    </article>
   );
 }

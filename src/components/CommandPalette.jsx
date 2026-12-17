@@ -18,7 +18,7 @@ const SECTIONS = [
       key: `grade-${grade.id}`,
       label: grade.name,
       meta: `${grade.students} students · ${grade.nextClass}`,
-      to: `/grades/${grade.id}`,
+      to: `/students?grade=${grade.id}`,
     })),
   },
   {
@@ -28,7 +28,7 @@ const SECTIONS = [
       key: `student-${student.id}`,
       label: student.name,
       meta: `Grade ${student.grade} · ${student.phone}`,
-      to: "/students",
+      to: `/students?grade=${student.grade}`,
     })),
   },
 ];

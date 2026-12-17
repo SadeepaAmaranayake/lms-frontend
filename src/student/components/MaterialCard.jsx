@@ -1,49 +1,48 @@
 import { ArrowUpRight } from "lucide-react";
-import { FadeRise, Meta } from "../../components/editorial";
+import { Tag } from "../../components/editorial";
 import useLanguage from "../../i18n/useLanguage";
+import { subjectLabel } from "../lib/catalog";
+import LockedContent from "./LockedContent";
 
-/** Catalogue row: index · title + details · availability / action. */
-export default function MaterialCard({ material, paymentStatus, type, index = 0 }) {
+/** Catalogue row inside a surface-card list: index · title + details · action. */
+export default function MaterialCard({ material, paymentStatus, type, index = 0, onOpen }) {
   const { t } = useLanguage();
   const paymentLocked = material.requiresPayment && paymentStatus !== "paid";
-
-  let message = null;
-  if (paymentLocked) message = t("paymentRequiredFile");
-  if (!material.fileAvailable) message = t("fileUnavailable");
   const typeLabel = t(type.toLowerCase());
-  const details = [material.subject, material.year, material.paperType].filter(Boolean).join(" · ");
+  const details = [subjectLabel(t, material.subject), material.year, material.paperType].filter(Boolean).join(" · ");
+
+  let accessTag = <Tag tone="info">{t("free")}</Tag>;
+  if (material.requiresPayment) {
+    accessTag = paymentLocked ? <Tag tone="warning">{t("locked")}</Tag> : <Tag tone="neutral">{t("premium")}</Tag>;
+  }
+
+  let action;
+  if (!material.fileAvailable) {
+    action = <Tag tone="neutral">{t("fileUnavailable")}</Tag>;
+  } else if (paymentLocked) {
+    action = <LockedContent reason={t("paymentRequiredFile")} />;
+  } else {
+    action = (
+      <button type="button" onClick={() => onOpen?.(material)} className="btn btn-ghost min-h-11 px-4">
+        {t("openMaterial", { type: typeLabel })}
+        <ArrowUpRight size={14} strokeWidth={1.5} aria-hidden="true" />
+      </button>
+    );
+  }
 
   return (
-    <FadeRise
-      as="li"
-      delay={index * 60}
-      className="group grid grid-cols-[3rem_1fr] gap-x-4 gap-y-4 border-b border-border py-8 md:grid-cols-12 md:items-baseline md:gap-6 md:py-10"
-    >
-      <Meta className="text-foreground md:col-span-1">{String(index + 1).padStart(2, "0")}</Meta>
-
-      <div className="min-w-0 md:col-span-6">
-        <h2 className="display text-3xl transition-transform duration-700 ease-inertia group-hover:translate-x-2 md:text-5xl">
-          {material.title}
-        </h2>
-        <Meta className="mt-3">
-          {typeLabel} — {details}
-        </Meta>
+    <li className="flex flex-col gap-3 border-b border-hairline px-4 py-4 transition-colors duration-150 last:border-b-0 hover:bg-surface-subtle/50 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+      <div className="flex min-w-0 gap-4">
+        <span className="pt-0.5 font-mono text-[11px] text-stone tabular-nums">{String(index + 1).padStart(2, "0")}</span>
+        <div className="min-w-0">
+          <h2 className="text-base font-medium text-ink">{material.title}</h2>
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-2">
+            <p className="text-sm text-stone">{details}</p>
+            {accessTag}
+          </div>
+        </div>
       </div>
-
-      <div className="col-start-2 md:col-span-5 md:col-start-8 md:justify-self-end md:text-right">
-        {message ? (
-          <p className="max-w-xs text-sm text-muted-foreground md:ml-auto">{message}</p>
-        ) : (
-          <button
-            type="button"
-            onClick={() => window.alert(t("materialAlert"))}
-            className="meta link-quiet inline-flex items-center gap-2 text-foreground"
-          >
-            {t("openMaterial", { type: typeLabel })}
-            <ArrowUpRight size={12} strokeWidth={1.5} />
-          </button>
-        )}
-      </div>
-    </FadeRise>
+      <div className="shrink-0 pl-8 sm:max-w-sm sm:pl-0">{action}</div>
+    </li>
   );
 }

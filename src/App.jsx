@@ -1,7 +1,8 @@
-import { Navigate, Route, Routes } from "react-router";
+import { Navigate, Route, Routes, useParams } from "react-router";
 import RequiredStudent from "./student/components/RequiredStudent";
 import StudentLayout from "./student/components/StudentLayout";
 import StudentClasses from "./student/pages/StudentClasses";
+import StudentCoursePlayer from "./student/pages/StudentCoursePlayer";
 import StudentCourses from "./student/pages/StudentCourses";
 import StudentDashboard from "./student/pages/StudentDashboard";
 import StudentLogin from "./student/pages/StudentLogin";
@@ -14,8 +15,6 @@ import AdminLayout from "./layouts/AdminLayout";
 import Announcements from "./pages/Announcements";
 import Courses from "./pages/Courses";
 import Dashboard from "./pages/Dashboard";
-import GradeDetails from "./pages/GradeDetails";
-import Grades from "./pages/Grades";
 import Login from "./pages/Login";
 import MonthlyPayments from "./pages/MonthlyPayments";
 import Papers from "./pages/Papers";
@@ -27,6 +26,11 @@ import ZoomLinks from "./pages/ZoomLinks";
 import StudentHome from "./student/pages/StudentHome";
 import GridOverlay from "./components/GridOverlay";
 import ScrollReveal from "./components/ScrollReveal";
+function GradeRedirect() {
+  const { gradeNumber } = useParams();
+  return <Navigate to={`/students?grade=${encodeURIComponent(gradeNumber)}`} replace />;
+}
+
 function RequireAdmin() {
   const signedIn = sessionStorage.getItem("lms-admin") === "true";
   return signedIn ? <AdminLayout /> : <Navigate to="/login" replace />;
@@ -40,8 +44,9 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       <Route element={<RequireAdmin />}>
         <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/grades" element={<Grades />} />
-        <Route path="/grades/:gradeNumber" element={<GradeDetails />} />
+        {/* Grades merged into Students: old links land on the matching grade. */}
+        <Route path="/grades" element={<Navigate to="/students" replace />} />
+        <Route path="/grades/:gradeNumber" element={<GradeRedirect />} />
         <Route path="/students" element={<Students />} />
         <Route path="/timetable" element={<Timetable />} />
         <Route path="/zoom-links" element={<ZoomLinks />} />
@@ -65,6 +70,7 @@ export default function App() {
           <Route path="tutes" element={<StudentTutes />} />
           <Route path="papers" element={<StudentPapers />} />
           <Route path="courses" element={<StudentCourses />} />
+          <Route path="courses/:courseId" element={<StudentCoursePlayer />} />
           <Route path="payments" element={<StudentPayments />} />
           <Route path="profile" element={<StudentProfile />} />
         </Route>

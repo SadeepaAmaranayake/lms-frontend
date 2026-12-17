@@ -1,7 +1,8 @@
+import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router";
 import DevStateControls from "../../components/DevStateControls";
 import PageState from "../../components/PageState";
-import { FadeRise, Meta, Section } from "../../components/editorial";
 import useLanguage from "../../i18n/useLanguage";
 import PaymentStatus from "../components/PaymentStatus";
 import StudentPageHeader from "../components/StudentPageHeader";
@@ -18,38 +19,46 @@ export default function StudentProfile() {
     [t("school"), student.school],
     [t("registrationDate"), student.registrationDate],
     [t("accountStatus"), t(student.status.toLowerCase())],
+    [t("paymentStatus"), <PaymentStatus key="payment" status={student.paymentStatus} />],
   ];
 
   return (
     <div>
       <StudentPageHeader eyebrow={t("studentPortal")} title={t("profile")} description={t("profileDescription")} />
 
-      <DevStateControls value={pageState} onChange={setPageState} />
+      <div className="mt-6">
+        <DevStateControls value={pageState} onChange={setPageState} />
+      </div>
 
       <PageState state={pageState} onRetry={() => setPageState("success")}>
-        <Section index="01" label={student.fullName}>
-          <dl className="border-t border-foreground">
-            {fields.map(([label, value], index) => (
-              <FadeRise
+        <div className="grid gap-6 lg:grid-cols-12">
+          <dl className="surface-card lg:col-span-8">
+            {fields.map(([label, value]) => (
+              <div
                 key={label}
-                delay={index * 50}
-                className="grid gap-2 border-b border-border py-5 sm:grid-cols-3 sm:items-baseline sm:gap-6"
+                className="grid gap-1 border-b border-hairline px-5 py-3.5 last:border-b-0 sm:grid-cols-3 sm:items-center sm:gap-6"
               >
-                <Meta as="dt">{label}</Meta>
-                <dd className="text-xl font-medium tracking-tight capitalize sm:col-span-2">{value}</dd>
-              </FadeRise>
+                <dt className="meta">{label}</dt>
+                <dd className="text-sm font-medium text-ink tabular-nums sm:col-span-2">{value}</dd>
+              </div>
             ))}
-            <FadeRise
-              delay={fields.length * 50}
-              className="grid gap-2 border-b border-border py-5 sm:grid-cols-3 sm:items-baseline sm:gap-6"
-            >
-              <Meta as="dt">{t("paymentStatus")}</Meta>
-              <dd className="sm:col-span-2">
-                <PaymentStatus status={student.paymentStatus} />
-              </dd>
-            </FadeRise>
           </dl>
-        </Section>
+
+          <div className="lg:col-span-4">
+            <Link
+              to="/student/teacher"
+              className="surface-card group flex min-h-12 items-center justify-between gap-4 px-5 py-4 text-sm font-medium text-ink transition-colors duration-150 hover:border-ink"
+            >
+              {t("aboutTeacher")}
+              <ArrowUpRight
+                size={14}
+                strokeWidth={1.5}
+                aria-hidden="true"
+                className="text-stone transition-colors duration-150 group-hover:text-brand"
+              />
+            </Link>
+          </div>
+        </div>
       </PageState>
     </div>
   );

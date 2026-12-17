@@ -33,7 +33,7 @@ export default function StudentOtp() {
     sessionStorage.setItem("student-authenticated", "true");
     sessionStorage.setItem("student-id", student.id);
     sessionStorage.removeItem("pending-student-id");
-    navigate("/student/teacher", { replace: true });
+    navigate("/student/dashboard", { replace: true });
   }
 
   return (

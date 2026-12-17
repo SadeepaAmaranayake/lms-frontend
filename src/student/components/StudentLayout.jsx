@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useNavigate } from "react-router";
 import { getStudentById } from "../data/studentMockData";
-import StudentSidebar from "./StudentSidebar";
+import StudentSidebar, { StudentBottomNav, StudentTopBar } from "./StudentSidebar";
 
 export default function StudentLayout() {
   const navigate = useNavigate();
@@ -19,12 +19,18 @@ export default function StudentLayout() {
   }
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-background md:flex">
+    <div className="min-h-svh overflow-x-clip bg-paper">
       <StudentSidebar student={student} onLogout={handleLogout} />
+      <StudentTopBar student={student} onLogout={handleLogout} />
 
-      <main className="mx-auto w-full max-w-[1400px] min-w-0 flex-1 px-5 pt-16 pb-24 sm:px-10 md:pt-24 lg:px-16">
-        <Outlet />
-      </main>
+      <div className="md:pl-64">
+        {/* pb-24 keeps the last row clear of the fixed mobile tab bar. */}
+        <main className="mx-auto max-w-[1400px] px-4 pt-5 pb-24 sm:px-6 md:py-8 lg:px-10">
+          <Outlet />
+        </main>
+      </div>
+
+      <StudentBottomNav />
     </div>
   );
 }

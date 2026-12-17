@@ -18,6 +18,12 @@ export default function ResourcePage({
   searchPlaceholder = "Search records...",
   filters = [],
   pageSize = 5,
+  // Fixed filter applied before search and filters, e.g. { key: "grade", value: "10" }.
+  scope = null,
+  // Values pre-filled into the create form, e.g. the selected grade.
+  createDefaults = {},
+  // Rendered between the header and the search controls (e.g. a grade picker).
+  children,
 }) {
   const [records, setRecords] = useState(() => rows);
   const [editor, setEditor] = useState(null);
@@ -35,9 +41,22 @@ export default function ResourcePage({
   });
   const [currentPage, setCurrentPage] = useState(1);
 
+  // Back to page 1 whenever the scope changes (adjusting state during render,
+  // no effect needed).
+  const scopeId = scope ? `${scope.key}:${scope.value}` : "";
+  const [previousScopeId, setPreviousScopeId] = useState(scopeId);
+  if (scopeId !== previousScopeId) {
+    setPreviousScopeId(scopeId);
+    setCurrentPage(1);
+  }
+
+  const scopedRecords = scope
+    ? records.filter((record) => String(record[scope.key]) === String(scope.value))
+    : records;
+
   const searchText = search.trim().toLowerCase();
 
-  const searchedRecords = records.filter((record) => {
+  const searchedRecords = scopedRecords.filter((record) => {
     if (!searchText || searchKeys.length === 0) {
       return true;
     }
@@ -89,14 +108,10 @@ export default function ResourcePage({
     startIndex + pageSize,
   );
 
-  const initialValues =
-    formEditor?.row ??
-    Object.fromEntries(
-      fields.map((field) => [
-        field.key,
-        field.defaultValue ?? "",
-      ]),
-    );
+  const initialValues = formEditor?.row ?? {
+    ...Object.fromEntries(fields.map((field) => [field.key, field.defaultValue ?? ""])),
+    ...createDefaults,
+  };
 
   function handleSearchChange(value) {
     setSearch(value);
@@ -181,7 +196,7 @@ export default function ResourcePage({
     "this record";
 
   const noMatches =
-    records.length > 0 && filteredRecords.length === 0;
+    scopedRecords.length > 0 && filteredRecords.length === 0;
 
   const isEditing = formEditor?.mode === "edit";
 
@@ -210,6 +225,8 @@ export default function ResourcePage({
           </button>
         </div>
       )}
+
+      {children}
 
       <div className="mt-5">
         <TableControls

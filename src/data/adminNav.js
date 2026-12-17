@@ -1,7 +1,6 @@
 export const adminNav = [
   { to: "/dashboard", label: "Dashboard" },
-  { to: "/grades", label: "Grades 6–13" },
-  { to: "/students", label: "Students" },
+  { to: "/students", label: "Grades & Students" },
   { to: "/timetable", label: "Timetable" },
   { to: "/zoom-links", label: "Zoom Links" },
   { to: "/tutes", label: "Tutes" },

@@ -3,7 +3,7 @@ import { useId } from "react";
 const CONTROL =
   "block min-h-11 w-full cursor-pointer appearance-none border border-hairline bg-surface py-2 pr-10 pl-3.5 text-[15px] text-ink outline-none transition-colors duration-150 focus:border-brand focus:ring-1 focus:ring-brand focus-visible:outline-none aria-invalid:border-danger aria-invalid:ring-1 aria-invalid:ring-danger";
 
-export default function SelectField({ label, options, error, className = "", ...selectProps }) {
+export default function SelectField({ label, options, error, className = "", placeholder = "Select an option", ...selectProps }) {
   const generatedId = useId();
   const id = selectProps.id ?? generatedId;
 
@@ -21,7 +21,7 @@ export default function SelectField({ label, options, error, className = "", ...
           aria-describedby={error ? `${id}-error` : undefined}
           className={CONTROL}
         >
-          <option value="">Select an option</option>
+          <option value="">{placeholder}</option>
           {options.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
