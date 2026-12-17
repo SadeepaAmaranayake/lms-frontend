@@ -30,7 +30,7 @@ export default function Login() {
         <Meta>Admin — 01 / {YEAR}</Meta>
       </FadeRise>
 
-      <div className="grid flex-1 gap-16 py-16 md:py-24 lg:grid-cols-12 lg:gap-6">
+      <div className="grid flex-1 gap-16 rhythm-y lg:grid-cols-12 lg:gap-6">
         <section className="flex flex-col justify-between gap-16 lg:col-span-7">
           <div>
             <Meta>Single-teacher LMS</Meta>

@@ -62,7 +62,7 @@ export default function StudentLogin() {
         <LanguageToggle />
       </FadeRise>
 
-      <div className="grid flex-1 gap-16 py-16 md:py-24 lg:grid-cols-12 lg:gap-6">
+      <div className="grid flex-1 gap-16 rhythm-y lg:grid-cols-12 lg:gap-6">
         <figure aria-hidden="true" className="hidden lg:col-span-5 lg:block">
           <Media ratio="aspect-[4/5]" className="bg-[#0a0a0a]">
             {showTree ? (

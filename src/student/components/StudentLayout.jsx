@@ -19,7 +19,7 @@ export default function StudentLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-background md:flex">
+    <div className="min-h-screen overflow-x-clip bg-background md:flex">
       <StudentSidebar student={student} onLogout={handleLogout} />
 
       <main className="mx-auto w-full max-w-[1400px] min-w-0 flex-1 px-5 pt-16 pb-24 sm:px-10 md:pt-24 lg:px-16">

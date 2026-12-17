@@ -35,7 +35,7 @@ export default function StudentDashboard() {
           </p>
         )}
 
-        <section className="grid gap-x-6 gap-y-14 pb-16 md:grid-cols-3 md:pb-24">
+        <section className="grid gap-x-6 gap-y-14 rhythm-b md:grid-cols-3">
           <FadeRise className="border-t border-foreground pt-4">
             <Meta>{t("nextClass")}</Meta>
             <p className="display mt-6 text-4xl md:text-5xl">{nextClass?.subject ?? t("noUpcomingClass")}</p>

@@ -2,7 +2,8 @@ import { useState } from "react";
 import DevStateControls from "../../components/DevStateControls";
 import PageState from "../../components/PageState";
 import useLanguage from "../../i18n/useLanguage";
-import ClassCard from "../components/ClassCard";
+import { ArrowUpRight } from "lucide-react";
+import { FadeRise, Meta } from "../../components/editorial";
 import SearchField from "../components/SearchField";
 import StudentPageHeader from "../components/StudentPageHeader";
 import { getStudentById, studentClasses } from "../data/studentMockData";
@@ -37,11 +38,42 @@ export default function StudentClasses() {
 
       <div className="mt-16">
         <PageState state={visibleState} onRetry={() => setPageState("success")}>
-          <div className="grid gap-x-6 gap-y-16 lg:grid-cols-2">
+          <ul className="border-t border-foreground">
             {filteredClasses.map((classItem, index) => (
-              <ClassCard key={classItem.id} classItem={classItem} onJoin={handleJoin} delay={index * 70} />
+              <FadeRise
+                as="li"
+                key={classItem.id}
+                delay={index * 60}
+                className="group grid grid-cols-[3rem_1fr] gap-x-4 gap-y-4 border-b border-border py-8 md:grid-cols-12 md:items-baseline md:gap-6 md:py-10"
+              >
+                <Meta className="text-foreground md:col-span-1">{String(index + 1).padStart(2, "0")}</Meta>
+                <div className="min-w-0 md:col-span-5">
+                  <h2 className="display text-3xl transition-transform duration-700 ease-inertia group-hover:translate-x-2 md:text-5xl">
+                    {classItem.subject}
+                  </h2>
+                  <p className="mt-3 text-muted-foreground">{classItem.teacher}</p>
+                </div>
+                <div className="col-start-2 md:col-span-3 md:col-start-7">
+                  <Meta className="text-foreground">{classItem.date}</Meta>
+                  <Meta className="mt-1">{classItem.time}</Meta>
+                </div>
+                <div className="col-start-2 md:col-span-3 md:col-start-10 md:justify-self-end">
+                  {classItem.zoomAvailable ? (
+                    <button
+                      type="button"
+                      onClick={() => handleJoin(classItem)}
+                      className="meta link-quiet inline-flex items-center gap-2 text-foreground"
+                    >
+                      {t("openZoom")}
+                      <ArrowUpRight size={12} strokeWidth={1.5} />
+                    </button>
+                  ) : (
+                    <Meta>{t("zoomUnavailable")}</Meta>
+                  )}
+                </div>
+              </FadeRise>
             ))}
-          </div>
+          </ul>
         </PageState>
       </div>
     </div>

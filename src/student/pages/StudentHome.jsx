@@ -22,7 +22,7 @@ export default function StudentHome({ embedded = false }) {
   const frame = embedded ? "" : "mx-auto max-w-[1400px] px-5 sm:px-10 lg:px-16";
 
   return (
-    <div className={embedded ? "" : "min-h-screen bg-background"}>
+    <div className={embedded ? "" : "min-h-screen overflow-x-clip bg-background"}>
       {!embedded && (
         <header className="border-b border-border">
           <div className={`flex h-14 items-center justify-between ${frame}`}>
@@ -39,7 +39,7 @@ export default function StudentHome({ embedded = false }) {
 
       <Main className={frame}>
         {/* 01 — Hero: oversized type left, locked 4:5 portrait right */}
-        <section className={embedded ? "pb-16 md:pb-24" : "py-16 md:py-24 lg:py-32"}>
+        <section className={embedded ? "rhythm-b" : "rhythm-y"}>
           <FadeRise className="flex items-baseline justify-between gap-6 border-b border-foreground pb-3">
             <Meta className="text-foreground">01 — {t("teacherWelcome")}</Meta>
             <Meta>01 / {YEAR}</Meta>
@@ -77,7 +77,7 @@ export default function StudentHome({ embedded = false }) {
         </section>
 
         {/* 02 — Approach */}
-        <Section index="02" label={t("teacherApproachTitle")} className={embedded ? "" : "lg:py-32"}>
+        <Section index="02" label={t("teacherApproachTitle")} tone="obsidian">
           <div className="grid gap-10 lg:grid-cols-9 lg:gap-6">
             <RevealText as="h2" className="display text-4xl md:text-6xl lg:col-span-6">
               {t("teacherApproachDescription")}
@@ -86,7 +86,7 @@ export default function StudentHome({ embedded = false }) {
         </Section>
 
         {/* 03 — Classes, wide 16:9 plate offset to the right */}
-        <Section index="03" label={t("teacherClassesTitle")} className={embedded ? "" : "lg:py-32"}>
+        <Section index="03" label={t("teacherClassesTitle")} className="border-t-0">
           <div className="grid gap-10 lg:grid-cols-9 lg:gap-6">
             <FadeRise className="lg:col-span-3">
               <p className="text-[15px] leading-relaxed text-muted-foreground">{t("teacherClassesDescription")}</p>

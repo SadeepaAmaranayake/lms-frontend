@@ -16,8 +16,8 @@ export default function AdminLayout() {
   return (
     <div className="min-h-screen bg-background">
       <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
-      <div className="md:pl-64">
-        <header className="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur-sm">
+      <div className="overflow-x-clip md:pl-64">
+        <header className="sticky top-0 z-20 border-b border-border bg-background">
           <div className="flex h-14 items-center justify-between px-5 sm:px-10 lg:px-16">
             <div className="flex items-center gap-6">
               <button

@@ -25,12 +25,17 @@ import Timetable from "./pages/Timetable";
 import Tutes from "./pages/Tutes";
 import ZoomLinks from "./pages/ZoomLinks";
 import StudentHome from "./student/pages/StudentHome";
+import GridOverlay from "./components/GridOverlay";
+import ScrollReveal from "./components/ScrollReveal";
 function RequireAdmin() {
   const signedIn = sessionStorage.getItem("lms-admin") === "true";
   return signedIn ? <AdminLayout /> : <Navigate to="/login" replace />;
 }
 export default function App() {
   return (
+    <>
+      <ScrollReveal />
+      <GridOverlay />
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route element={<RequireAdmin />}>
@@ -68,5 +73,6 @@ export default function App() {
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
+    </>
   );
 }

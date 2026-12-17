@@ -29,7 +29,7 @@ export default function GradeDetails() {
         description="Temporary overview for this class group."
       />
 
-      <section className="grid gap-x-6 gap-y-14 pb-16 sm:grid-cols-3 md:pb-24">
+      <section className="grid gap-x-6 gap-y-14 rhythm-b sm:grid-cols-3">
         <StatCard label="Total students" value={grade.students} note={`${gradeStudents.length} sample records shown`} />
         <StatCard label="Scheduled classes" value={classes.length} note={grade.nextClass} delay={80} />
         <StatCard label="Tutes" value={materials.length} note="Published and draft" delay={160} />

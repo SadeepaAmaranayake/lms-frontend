@@ -20,7 +20,7 @@ export default function Dashboard() {
         description="The current picture across every class group, payment and notice."
       />
 
-      <section className="grid gap-x-6 gap-y-14 pb-16 sm:grid-cols-2 md:pb-24 xl:grid-cols-4">
+      <section className="grid gap-x-6 gap-y-14 rhythm-b sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Total students" value={totalStudents} note="Across Grades 6–13" />
         <StatCard label="Active grades" value={grades.length} note="Eight class groups" delay={80} />
         <StatCard label="Payments recorded" value={`${paid}/${payments.length}`} note="September sample" delay={160} />
@@ -50,7 +50,7 @@ export default function Dashboard() {
         </Link>
       </Section>
 
-      <Section index="03" label="Next class" note="Wednesday">
+      <Section index="03" label="Next class" note="Wednesday" tone="obsidian" className="-mb-24">
         <div className="grid gap-10 lg:grid-cols-9 lg:gap-6">
           <div className="lg:col-span-4">
             <RevealText as="h2" className="display text-6xl md:text-8xl">

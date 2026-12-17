@@ -9,7 +9,7 @@ export default function StudentSidebar({ student, onLogout }) {
   const { t } = useLanguage();
 
   return (
-    <aside className="w-full border-b border-border bg-background md:sticky md:top-0 md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col md:border-r md:border-b-0">
+    <aside className="relative z-10 w-full border-b border-border bg-background md:sticky md:top-0 md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col md:border-r md:border-b-0">
       <div className="flex h-14 items-center justify-between border-b border-border px-5 md:px-6">
         <span className="text-[15px] font-medium tracking-tight">LessonFlow</span>
         <LanguageToggle />

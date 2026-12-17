@@ -42,11 +42,11 @@ export default function StudentTutes() {
 
       <div className="mt-16">
         <PageState state={visibleState} onRetry={handleRetry}>
-          <div className="grid gap-x-6 gap-y-16 md:grid-cols-2">
+          <ul className="border-t border-foreground">
             {filteredRecords.map((record, index) => (
               <MaterialCard key={record.id} material={record} paymentStatus={student.paymentStatus} type="Tute" index={index} />
             ))}
-          </div>
+          </ul>
         </PageState>
       </div>
     </div>

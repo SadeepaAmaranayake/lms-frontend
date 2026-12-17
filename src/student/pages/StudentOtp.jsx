@@ -43,7 +43,7 @@ export default function StudentOtp() {
         <LanguageToggle />
       </FadeRise>
 
-      <div className="grid flex-1 gap-16 py-16 md:py-24 lg:grid-cols-12 lg:gap-6">
+      <div className="grid flex-1 gap-16 rhythm-y lg:grid-cols-12 lg:gap-6">
         <section className="lg:col-span-6">
           <Meta>02 — {t("studentPortal")}</Meta>
           <RevealText as="h1" className="display mt-8 text-5xl sm:text-7xl">

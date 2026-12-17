@@ -32,11 +32,11 @@ export default function StudentPapers() {
 
       <div className="mt-16">
         <PageState state={visibleState} onRetry={() => setPageState("success")}>
-          <div className="grid gap-x-6 gap-y-16 md:grid-cols-2">
+          <ul className="border-t border-foreground">
             {filteredRecords.map((paper, index) => (
               <MaterialCard key={paper.id} material={paper} paymentStatus={student.paymentStatus} type="Paper" index={index} />
             ))}
-          </div>
+          </ul>
         </PageState>
       </div>
     </div>

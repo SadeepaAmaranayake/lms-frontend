@@ -82,7 +82,7 @@ export function Media({ src, alt, ratio = "aspect-[4/5]", delay = 0, className, 
  */
 export function PageIntro({ index, eyebrow, title, description, aside, action }) {
   return (
-    <header className="pb-16 md:pb-24">
+    <header className="rhythm-b">
       <FadeRise className="flex items-baseline justify-between gap-6 border-b border-foreground pb-3">
         <Meta className="text-foreground">
           {index ? `${index} — ` : ""}
@@ -118,13 +118,19 @@ export function PageIntro({ index, eyebrow, title, description, aside, action })
 }
 
 /**
- * Editorial section: hairline rule, label column (4/12) and content (8/12).
+ * Editorial section: hairline rule, label column (3/12) and content (9/12).
+ * tone="obsidian" inverts it into a full-bleed dark gallery band.
  */
-export function Section({ index, label, note, children, className, contentClassName }) {
+export function Section({ index, label, note, children, className, contentClassName, tone }) {
+  const obsidian = tone === "obsidian";
+
   return (
     <section
       className={cn(
-        "grid gap-10 border-t border-border py-16 md:grid-cols-12 md:gap-6 md:py-24",
+        "rhythm-y grid gap-10 md:grid-cols-12 md:gap-6",
+        obsidian
+          ? "obsidian bleed"
+          : "border-t border-border",
         className,
       )}
     >

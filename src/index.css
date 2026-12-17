@@ -20,6 +20,8 @@
   --stone: #737373;
   --hairline: #dcdcd8;
   --ease-inertia: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Vertical rhythm: every block spacing is a multiple of an 8px baseline. */
+  --baseline: 8px;
 
   --background: var(--paper);
   --foreground: var(--ink);
@@ -55,6 +57,37 @@
   --sidebar-ring: var(--ink);
 }
 
+
+/* Inverted gallery band: obsidian ground, paper ink. Re-scopes every token. */
+.obsidian {
+  --paper: #0b0b0b;
+  --ink: #f6f6f4;
+  --stone: #8c8c8c;
+  --hairline: #2a2a2a;
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--paper);
+  --card-foreground: var(--ink);
+  --muted-foreground: var(--stone);
+  --border: var(--hairline);
+  --input: var(--hairline);
+  --ring: var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* Full-bleed band: the ground extends sideways; containers clip it with overflow-x: clip. */
+.bleed {
+  position: relative;
+  isolation: isolate;
+}
+.bleed::before {
+  content: "";
+  position: absolute;
+  inset: 0 -100vw;
+  z-index: -1;
+  background: var(--paper);
+}
 
 @theme inline {
   --font-sans: "Geist Variable", "Noto Sans Sinhala", ui-sans-serif, system-ui,
@@ -233,6 +266,26 @@
   }
 }
 
+/* ---------- Rhythm ---------- */
+
+/* Section spacing locked to the baseline: 64px mobile, 96px desktop, 128px wide. */
+@utility rhythm-y {
+  padding-block: calc(var(--baseline) * 8);
+  @media (width >= 48rem) {
+    padding-block: calc(var(--baseline) * 12);
+  }
+  @media (width >= 80rem) {
+    padding-block: calc(var(--baseline) * 16);
+  }
+}
+
+@utility rhythm-b {
+  padding-bottom: calc(var(--baseline) * 8);
+  @media (width >= 48rem) {
+    padding-bottom: calc(var(--baseline) * 12);
+  }
+}
+
 /* ---------- Motion: weighted inertia, transform + opacity only ---------- */
 
 @keyframes reveal-up {
@@ -263,6 +316,15 @@
   to {
     opacity: 1;
     transform: scale(1);
+  }
+}
+
+@keyframes curtain-lift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -101%, 0);
   }
 }
 
@@ -323,6 +385,29 @@
     transform: scale(1.05);
   }
 
+  /* Masked image reveal: a paper-coloured curtain lifts off the plate. */
+  .media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: var(--background);
+    animation: curtain-lift 1200ms var(--ease-inertia) both;
+    animation-delay: var(--reveal-delay, 0ms);
+    pointer-events: none;
+  }
+
+  /*
+   * Scroll gating: reveals stay paused (delay included) until ScrollReveal
+   * marks them .in-view, so below-the-fold work animates when it is seen.
+   */
+  .fade-rise:not(.in-view),
+  .reveal-mask:not(.in-view) > .reveal-inner,
+  .media:not(.in-view) > img,
+  .media:not(.in-view)::after {
+    animation-play-state: paused;
+  }
+
   .overlay-in {
     animation: fade-in 500ms var(--ease-inertia) both;
   }
@@ -342,7 +427,8 @@
   .media > img,
   .media > .media-fill,
   .overlay-in,
-  .dialog-in {
+  .dialog-in,
+  .media::after {
     animation: none;
     opacity: 1;
     transform: none;
@@ -350,6 +436,9 @@
   .media:hover > img,
   .group:hover .media > img {
     transform: none;
+  }
+  .media::after {
+    display: none;
   }
   .drawer,
   .btn,
