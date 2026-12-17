@@ -1,5 +1,4 @@
 import { useEffect, useId, useRef } from "react";
-import { X } from "lucide-react";
 
 export default function Modal({ open, title, description, onClose, children }) {
   const titleId = useId();
@@ -27,8 +26,7 @@ export default function Modal({ open, title, description, onClose, children }) {
 
   return (
     <div
-      className="fixed inset-0 z-[60] grid place-items-center overflow-y-auto
-        bg-slate-950/60 p-4"
+      className="overlay-in fixed inset-0 z-[60] grid place-items-center overflow-y-auto bg-foreground/35 p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -40,31 +38,24 @@ export default function Modal({ open, title, description, onClose, children }) {
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
-        className="w-full max-w-2xl rounded-2xl bg-white shadow-2xl outline-none"
+        className="dialog-in w-full max-w-2xl border border-foreground bg-background outline-none"
       >
-        <header className="flex items-start justify-between gap-5 border-b
-          border-slate-200 px-5 py-4 sm:px-6">
+        <header className="flex items-start justify-between gap-6 border-b border-border px-6 pt-6 pb-5 sm:px-8">
           <div>
-            <h2 id={titleId} className="text-lg font-bold text-slate-950">
+            <h2 id={titleId} className="display text-3xl">
               {title}
             </h2>
             {description && (
-              <p id={descriptionId} className="mt-1 text-sm text-slate-500">
+              <p id={descriptionId} className="mt-3 text-sm text-muted-foreground">
                 {description}
               </p>
             )}
           </div>
-          <button
-            type="button"
-            aria-label="Close dialog"
-            onClick={onClose}
-            className="rounded-lg p-2 text-slate-500 hover:bg-slate-100
-              focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          >
-            <X size={19} />
+          <button type="button" aria-label="Close dialog" onClick={onClose} className="meta link-quiet text-foreground">
+            Close
           </button>
         </header>
-        <div className="p-5 sm:p-6">{children}</div>
+        <div className="px-6 py-8 sm:px-8">{children}</div>
       </section>
     </div>
   );

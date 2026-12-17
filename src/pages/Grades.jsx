@@ -1,33 +1,45 @@
-import { ArrowRight, Users } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router";
 import PageHeader from "../components/PageHeader";
+import { FadeRise, Meta } from "../components/editorial";
 import { grades } from "../data/mockData";
+
 export default function Grades() {
   return (
-    <div className="space-y-7">
-      <PageHeader eyebrow="Class groups" title="Grades 6-13"
-        description="Open a grade to review its students, schedule, and content." />
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {grades.map((grade) => (
-          <Link key={grade.id} to={`/grades/${grade.id}`}
-            className="group rounded-2xl border border-slate-200 bg-white p-5
-              shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-300
-              hover:shadow-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <div className="flex items-start justify-between">
-              <span className="grid size-11 place-items-center rounded-xl
-                bg-indigo-50 font-bold text-indigo-700">{grade.id}</span>
-              <ArrowRight size={19} className="text-slate-300 transition
-                group-hover:translate-x-1 group-hover:text-indigo-600" />
-            </div>
-            <h2 className="mt-6 text-lg font-bold text-slate-950">{grade.name}</h2>
-            <p className="mt-2 flex items-center gap-2 text-sm text-slate-500">
-              <Users size={16} /> {grade.students} students
-            </p>
-            <p className="mt-4 border-t border-slate-100 pt-4 text-xs
-              text-slate-500">Next class: {grade.nextClass}</p>
-          </Link>
+    <div>
+      <PageHeader
+        eyebrow="Class groups"
+        title="Grades 6–13"
+        description="Open a grade to review its students, schedule and content."
+      />
+
+      <ul className="border-t border-foreground">
+        {grades.map((grade, index) => (
+          <FadeRise as="li" key={grade.id} delay={index * 60}>
+            <Link
+              to={`/grades/${grade.id}`}
+              className="group grid grid-cols-[4rem_1fr_auto] items-baseline gap-4 border-b border-border py-6 md:grid-cols-12 md:gap-6 md:py-8"
+            >
+              <span className="display text-4xl tabular-nums text-muted-foreground md:col-span-2 md:text-6xl">
+                {String(grade.id).padStart(2, "0")}
+              </span>
+              <span className="min-w-0 md:col-span-5">
+                <span className="block text-2xl font-medium tracking-tight transition-transform duration-700 ease-inertia group-hover:translate-x-2 md:text-3xl">
+                  {grade.name}
+                </span>
+                <Meta className="mt-2 md:hidden">{grade.students} students</Meta>
+              </span>
+              <Meta className="hidden md:col-span-2 md:block">{grade.students} students</Meta>
+              <Meta className="hidden md:col-span-2 md:block">{grade.nextClass}</Meta>
+              <ArrowUpRight
+                size={20}
+                strokeWidth={1.25}
+                className="justify-self-end transition-transform duration-700 ease-inertia group-hover:translate-x-1 group-hover:-translate-y-1 md:col-span-1"
+              />
+            </Link>
+          </FadeRise>
         ))}
-      </section>
+      </ul>
     </div>
   );
 }

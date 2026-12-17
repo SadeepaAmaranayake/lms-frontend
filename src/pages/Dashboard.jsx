@@ -1,71 +1,85 @@
-import { BookOpen, CreditCard, GraduationCap, Users } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { Link } from "react-router";
+import classroom from "../assets/teacher-classroom.jpg";
 import StatCard from "../components/StatCard";
 import StatusBadge from "../components/StatusBadge";
+import { FadeRise, Media, Meta, PageIntro, RevealText, Section } from "../components/editorial";
 import { announcements, grades, payments, students } from "../data/mockData";
+
 export default function Dashboard() {
   const totalStudents = grades.reduce((sum, grade) => sum + grade.students, 0);
   const paid = payments.filter((payment) => payment.status === "Paid").length;
+  const published = announcements.filter((item) => item.status === "Published").length;
+
   return (
-    <div className="space-y-7">
-      <div>
-        <p className="text-xs font-bold uppercase tracking-[0.16em]
-          text-indigo-600">Overview</p>
-        <h1 className="mt-2 text-2xl font-bold text-slate-950 sm:text-3xl">
-          Good morning, Teacher
-        </h1>
-        <p className="mt-2 text-sm text-slate-500">
-          Here is the current picture across your classes.
-        </p>
-      </div>
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Total students" value={totalStudents}
-          note="Across Grades 6-13" icon={Users} accent="indigo" />
-        <StatCard label="Active grades" value={grades.length}
-          note="Eight class groups" icon={GraduationCap} accent="cyan" />
-        <StatCard label="Payments recorded" value={`${paid}/${payments.length}`}
-          note="September sample" icon={CreditCard} accent="emerald" />
-        <StatCard label="Published notices"
-          value={announcements.filter((item) => item.status === "Published").length}
-          note="Visible in mock data" icon={BookOpen} accent="amber" />
+    <div>
+      <PageIntro
+        index="01"
+        eyebrow="Overview"
+        title="Good morning, Teacher."
+        description="The current picture across every class group, payment and notice."
+      />
+
+      <section className="grid gap-x-6 gap-y-14 pb-16 sm:grid-cols-2 md:pb-24 xl:grid-cols-4">
+        <StatCard label="Total students" value={totalStudents} note="Across Grades 6–13" />
+        <StatCard label="Active grades" value={grades.length} note="Eight class groups" delay={80} />
+        <StatCard label="Payments recorded" value={`${paid}/${payments.length}`} note="September sample" delay={160} />
+        <StatCard label="Published notices" value={published} note="Visible in mock data" delay={240} />
       </section>
-      <section className="grid gap-5 xl:grid-cols-[1.4fr_1fr]">
-        <article className="rounded-2xl border border-slate-200 bg-white p-5
-          shadow-sm sm:p-6">
-          <div className="flex items-center justify-between">
-            <h2 className="font-bold text-slate-950">Recent students</h2>
-            <span className="text-xs text-slate-400">Mock records</span>
-          </div>
-          <div className="mt-5 space-y-1">
-            {students.slice(0, 4).map((student) => (
-              <div key={student.id} className="flex items-center gap-3 rounded-xl
-                px-2 py-3 hover:bg-slate-50">
-                <span className="grid size-10 place-items-center rounded-full
-                  bg-indigo-50 font-bold text-indigo-700">
-                  {student.name.charAt(0)}
-                      </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-slate-900">
-                    {student.name}
-                  </p>
-                  <p className="text-xs text-slate-500">Grade {student.grade}</p>
-                </div>
-                <StatusBadge value={student.status} />
+
+      <Section index="02" label="Recent students" note="Mock records">
+        <ul className="border-t border-foreground">
+          {students.slice(0, 4).map((student, index) => (
+            <FadeRise
+              as="li"
+              key={student.id}
+              delay={index * 70}
+              className="grid grid-cols-[2.5rem_1fr_auto] items-baseline gap-4 border-b border-border py-5"
+            >
+              <Meta>{String(index + 1).padStart(2, "0")}</Meta>
+              <div className="min-w-0">
+                <p className="truncate text-xl font-medium tracking-tight md:text-2xl">{student.name}</p>
+                <Meta className="mt-1">Grade {student.grade}</Meta>
               </div>
-            ))}
+              <StatusBadge value={student.status} />
+            </FadeRise>
+          ))}
+        </ul>
+        <Link to="/students" className="meta link-quiet mt-6 inline-flex items-center gap-2 text-foreground">
+          All students <ArrowUpRight size={12} strokeWidth={1.5} />
+        </Link>
+      </Section>
+
+      <Section index="03" label="Next class" note="Wednesday">
+        <div className="grid gap-10 lg:grid-cols-9 lg:gap-6">
+          <div className="lg:col-span-4">
+            <RevealText as="h2" className="display text-6xl md:text-8xl">
+              Grade 8
+            </RevealText>
+            <FadeRise delay={200} className="mt-8 space-y-4 border-t border-border pt-4">
+              <div className="flex justify-between gap-4">
+                <Meta>Time</Meta>
+                <Meta className="text-foreground">16:00 — 18:00</Meta>
+              </div>
+              <div className="flex justify-between gap-4">
+                <Meta>Session</Meta>
+                <Meta className="text-foreground">Theory + questions</Meta>
+              </div>
+              <div className="flex justify-between gap-4">
+                <Meta>Enrolled</Meta>
+                <Meta className="text-foreground">51 students</Meta>
+              </div>
+            </FadeRise>
           </div>
-        </article>
-        <article className="rounded-2xl border border-slate-200 bg-[#111b35]
-          p-6 text-white shadow-sm">
-          <p className="text-xs font-bold uppercase tracking-[0.16em]
-            text-lime-400">Next class</p>
-          <h2 className="mt-4 text-2xl font-bold">Grade 8</h2>
-          <p className="mt-2 text-slate-300">Wednesday, 4:00 PM - 6:00 PM</p>
-          <div className="mt-8 rounded-xl bg-white/10 p-4">
-            <p className="text-sm font-semibold">Theory and questions</p>
-            <p className="mt-1 text-xs text-slate-400">51 enrolled students</p>
-          </div>
-        </article>
-      </section>
+          <figure className="group lg:col-span-5">
+            <Media src={classroom} alt="Classroom" ratio="aspect-[4/3]" delay={150} />
+            <figcaption className="meta mt-3 flex justify-between">
+              <span>Fig. 01 — Classroom</span>
+              <span>4:3</span>
+            </figcaption>
+          </figure>
+        </div>
+      </Section>
     </div>
   );
 }

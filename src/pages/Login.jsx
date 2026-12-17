@@ -1,17 +1,9 @@
 import { useState } from "react";
-import { LockKeyhole, Mail } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router";
-
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import classroom from "../assets/teacher-classroom.jpg";
+import { FadeRise, Media, Meta, RevealText } from "../components/editorial";
+import { YEAR } from "@/lib/format";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -32,135 +24,96 @@ export default function Login() {
   }
 
   return (
-    <main className="grid min-h-screen bg-slate-950 lg:grid-cols-2">
-      <section className="hidden bg-[#111b35] p-12 text-white lg:flex lg:flex-col lg:justify-between">
-        <div className="flex items-center gap-3">
-          <span className="grid size-11 place-items-center rounded-xl bg-indigo-500 text-lg font-bold">
-            L
-          </span>
-          <span className="text-lg font-bold">LessonFlow</span>
-        </div>
+    <main className="flex min-h-svh flex-col bg-background px-5 sm:px-10 lg:px-16">
+      <FadeRise as="header" className="flex items-baseline justify-between border-b border-foreground pt-6 pb-3">
+        <span className="text-[15px] font-medium tracking-tight">LessonFlow</span>
+        <Meta>Admin — 01 / {YEAR}</Meta>
+      </FadeRise>
 
-        <div className="max-w-lg">
-          <p className="text-sm font-bold uppercase tracking-[0.18em] text-lime-400">
-            Single-teacher LMS
+      <div className="grid flex-1 gap-16 py-16 md:py-24 lg:grid-cols-12 lg:gap-6">
+        <section className="flex flex-col justify-between gap-16 lg:col-span-7">
+          <div>
+            <Meta>Single-teacher LMS</Meta>
+            <RevealText as="h1" className="display mt-8 max-w-4xl text-5xl sm:text-7xl xl:text-8xl">
+              Run every class from one clear workspace.
+            </RevealText>
+          </div>
+          <figure className="hidden max-w-md lg:block">
+            <Media src={classroom} alt="Classroom" ratio="aspect-[3/2]" delay={300} />
+            <figcaption className="meta mt-3 flex justify-between">
+              <span>Students · Classes · Payments · Materials</span>
+              <span>3:2</span>
+            </figcaption>
+          </figure>
+        </section>
+
+        <FadeRise delay={300} as="section" className="lg:col-span-4 lg:col-start-9 lg:self-end">
+          <div className="border-t border-foreground pt-4">
+            <Meta className="text-foreground">Sign in</Meta>
+          </div>
+          <h2 className="display mt-8 text-4xl">Welcome back.</h2>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Sign in using the temporary administrator details.
           </p>
 
-          <h1 className="mt-5 text-5xl font-bold leading-tight">
-            Run every class from one clear workspace.
-          </h1>
+          <form onSubmit={handleSubmit} className="mt-12 space-y-8">
+            <label htmlFor="admin-email" className="block">
+              <span className="meta">Email address</span>
+              <input
+                id="admin-email"
+                type="email"
+                value={email}
+                required
+                autoComplete="username"
+                placeholder="teacher@example.com"
+                className="field mt-2 text-lg"
+                aria-invalid={Boolean(error)}
+                aria-describedby={error ? "login-error" : undefined}
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                  setError("");
+                }}
+              />
+            </label>
 
-          <p className="mt-5 text-lg leading-8 text-slate-300">
-            Manage students, classes, payments and learning materials.
-          </p>
-        </div>
+            <label htmlFor="admin-password" className="block">
+              <span className="meta">Password</span>
+              <input
+                id="admin-password"
+                type="password"
+                value={password}
+                required
+                autoComplete="current-password"
+                placeholder="Enter your password"
+                className="field mt-2 text-lg"
+                aria-invalid={Boolean(error)}
+                aria-describedby={error ? "login-error" : undefined}
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                  setError("");
+                }}
+              />
+            </label>
 
-        <p className="text-sm text-slate-500">
-          Frontend development version
-        </p>
-      </section>
-
-      <section className="grid place-items-center bg-muted/40 px-5 py-12">
-        <Card className="w-full max-w-md shadow-xl">
-          <CardHeader>
-            <div className="mb-3 grid size-11 place-items-center rounded-xl bg-primary font-bold text-primary-foreground lg:hidden">
-              L
-            </div>
-
-            <p className="text-xs font-bold uppercase tracking-wider text-primary">
-              Admin portal
-            </p>
-
-            <CardTitle className="text-3xl">Welcome back</CardTitle>
-
-            <CardDescription>
-              Sign in using the temporary administrator details.
-            </CardDescription>
-          </CardHeader>
-
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div className="space-y-2">
-                <Label htmlFor="admin-email">Email address</Label>
-
-                <div className="relative">
-                  <Mail
-                    aria-hidden="true"
-                    className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-                  />
-
-                  <Input
-                    id="admin-email"
-                    type="email"
-                    value={email}
-                    required
-                    autoComplete="username"
-                    placeholder="teacher@example.com"
-                    className="h-11 pl-9"
-                    aria-invalid={Boolean(error)}
-                    aria-describedby={error ? "login-error" : undefined}
-                    onChange={(event) => {
-                      setEmail(event.target.value);
-                      setError("");
-                    }}
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="admin-password">Password</Label>
-
-                <div className="relative">
-                  <LockKeyhole
-                    aria-hidden="true"
-                    className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-                  />
-
-                  <Input
-                    id="admin-password"
-                    type="password"
-                    value={password}
-                    required
-                    autoComplete="current-password"
-                    placeholder="Enter your password"
-                    className="h-11 pl-9"
-                    aria-invalid={Boolean(error)}
-                    aria-describedby={error ? "login-error" : undefined}
-                    onChange={(event) => {
-                      setPassword(event.target.value);
-                      setError("");
-                    }}
-                  />
-                </div>
-              </div>
-
-              {error && (
-                <p
-                  id="login-error"
-                  role="alert"
-                  className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
-                >
-                  {error}
-                </p>
-              )}
-
-              <Button type="submit" className="h-11 w-full">
-                Sign in
-              </Button>
-            </form>
-
-            <div className="mt-6 rounded-lg border bg-muted p-4 text-sm">
-              <p className="font-semibold">Development login</p>
-              <p className="mt-2 text-muted-foreground">
-                Email: admin@lessonflow.lk
+            {error && (
+              <p id="login-error" role="alert" className="border-l border-destructive pl-4 text-sm text-destructive">
+                {error}
               </p>
-              <p className="text-muted-foreground">
-                Password: admin123
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-      </section>
+            )}
+
+            <button type="submit" className="btn w-full justify-between">
+              Sign in
+              <ArrowRight size={16} strokeWidth={1.5} />
+            </button>
+          </form>
+
+          <dl className="mt-12 space-y-2 border-t border-dashed border-border pt-4">
+            <Meta as="dt">Development login</Meta>
+            <dd className="meta text-foreground normal-case tracking-normal">admin@lessonflow.lk</dd>
+            <dd className="meta text-foreground normal-case tracking-normal">admin123</dd>
+          </dl>
+        </FadeRise>
+      </div>
     </main>
   );
 }

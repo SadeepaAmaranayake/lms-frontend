@@ -1,4 +1,5 @@
 import useLanguage from "../i18n/useLanguage";
+import { Meta } from "./editorial";
 
 const stateKeys = {
   error: ["errorTitle", "errorMessage"],
@@ -10,11 +11,7 @@ const stateKeys = {
   "file-unavailable": ["fileUnavailableTitle", "fileUnavailableMessage"],
 };
 
-export default function PageState({
-  state = "success",
-  onRetry,
-  children,
-}) {
+export default function PageState({ state = "success", onRetry, children }) {
   const { t } = useLanguage();
 
   if (state === "success") {
@@ -23,14 +20,11 @@ export default function PageState({
 
   if (state === "loading") {
     return (
-      <div className="grid min-h-64 place-items-center">
-        <div className="text-center">
-          <div className="mx-auto size-10 animate-spin rounded-full border-4 border-slate-200 border-t-indigo-600" />
-
-          <p className="mt-4 font-medium text-slate-700">
-            {t("loading")}...
-          </p>
-        </div>
+      <div className="border-y border-border py-20">
+        <Meta className="inline-flex items-center gap-3 text-foreground">
+          <span className="size-1.5 animate-pulse bg-foreground" />
+          {t("loading")}…
+        </Meta>
       </div>
     );
   }
@@ -38,21 +32,13 @@ export default function PageState({
   const [titleKey, messageKey] = stateKeys[state] ?? stateKeys.error;
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-      <h2 className="text-xl font-bold text-slate-900">
-        {t(titleKey)}
-      </h2>
-
-      <p className="mt-2 text-slate-500">
-        {t(messageKey)}
-      </p>
+    <div className="fade-rise border-y border-border py-20">
+      <Meta>{state.replace("-", " ")}</Meta>
+      <h2 className="display mt-6 text-3xl md:text-5xl">{t(titleKey)}</h2>
+      <p className="mt-4 max-w-md text-muted-foreground">{t(messageKey)}</p>
 
       {(state === "error" || state === "offline") && onRetry && (
-        <button
-          type="button"
-          onClick={onRetry}
-          className="mt-5 rounded-lg bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700"
-        >
+        <button type="button" onClick={onRetry} className="btn mt-8">
           {t("tryAgain")}
         </button>
       )}

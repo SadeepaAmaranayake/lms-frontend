@@ -2,8 +2,7 @@ export default function ErrorMessage({ children }) {
   if (!children) return null;
 
   return (
-    <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50
-      px-4 py-3 text-sm text-rose-700">
+    <p role="alert" className="border-l border-destructive py-1 pl-4 text-sm text-destructive">
       {children}
     </p>
   );

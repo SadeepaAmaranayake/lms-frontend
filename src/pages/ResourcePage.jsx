@@ -177,7 +177,7 @@ export default function ResourcePage({
     records.length > 0 && filteredRecords.length === 0;
 
   return (
-    <div className="space-y-7">
+    <div>
       <PageHeader
         eyebrow={eyebrow}
         title={title}
@@ -187,10 +187,7 @@ export default function ResourcePage({
       />
 
       {notice && (
-        <p
-          role="status"
-          className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700"
-        >
+        <p role="status" className="fade-rise meta mb-10 border-l border-foreground pl-4 text-foreground">
           {notice}
         </p>
       )}
@@ -204,59 +201,55 @@ export default function ResourcePage({
         onFilterChange={handleFilterChange}
       />
 
-      <DataTable
-        columns={columns}
-        rows={paginatedRecords}
-        onEdit={openEditForm}
-        onDelete={setDeleteTarget}
-        sortConfig={sortConfig}
-        onSort={handleSort}
-        emptyTitle={
-          noMatches
-            ? "No records match your search or filters"
-            : `No ${title.toLowerCase()} yet`
-        }
-      />
+      <div className="mt-16">
+        <DataTable
+          columns={columns}
+          rows={paginatedRecords}
+          onEdit={openEditForm}
+          onDelete={setDeleteTarget}
+          sortConfig={sortConfig}
+          onSort={handleSort}
+          emptyTitle={
+            noMatches
+              ? "No records match your search or filters"
+              : `No ${title.toLowerCase()} yet`
+          }
+        />
+      </div>
 
-      <div className="flex flex-col gap-3 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between">
-        <p>
-          Showing {paginatedRecords.length} of{" "}
-          {filteredRecords.length} matching records
+      <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-baseline sm:justify-between">
+        <p className="meta">
+          {String(paginatedRecords.length).padStart(2, "0")} of{" "}
+          {String(filteredRecords.length).padStart(2, "0")} records
         </p>
 
-        <div className="flex items-center gap-3">
+        <div className="meta flex items-baseline gap-6 text-foreground">
           <button
             type="button"
             disabled={visiblePage === 1}
-            onClick={() =>
-              setCurrentPage((page) => Math.max(1, page - 1))
-            }
-            className="rounded-lg border border-slate-300 px-3 py-2 disabled:cursor-not-allowed disabled:opacity-40"
+            onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+            className="link-quiet disabled:cursor-not-allowed disabled:opacity-30"
           >
-            Previous
+            ← Prev
           </button>
 
-          <span>
-            Page {visiblePage} of {totalPages}
+          <span className="text-muted-foreground">
+            {String(visiblePage).padStart(2, "0")} / {String(totalPages).padStart(2, "0")}
           </span>
 
           <button
             type="button"
             disabled={visiblePage === totalPages}
-            onClick={() =>
-              setCurrentPage((page) =>
-                Math.min(totalPages, page + 1),
-              )
-            }
-            className="rounded-lg border border-slate-300 px-3 py-2 disabled:cursor-not-allowed disabled:opacity-40"
+            onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
+            className="link-quiet disabled:cursor-not-allowed disabled:opacity-30"
           >
-            Next
+            Next →
           </button>
         </div>
       </div>
 
-      <p className="text-xs text-slate-400">
-        Changes are temporary and will reset when the page reloads.
+      <p className="meta mt-24 border-t border-border pt-4">
+        Changes are temporary and reset when the page reloads.
       </p>
 
       <Modal

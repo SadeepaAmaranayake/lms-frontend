@@ -3,6 +3,8 @@ import DevStateControls from "../../components/DevStateControls";
 import PageState from "../../components/PageState";
 import useLanguage from "../../i18n/useLanguage";
 import MaterialCard from "../components/MaterialCard";
+import SearchField from "../components/SearchField";
+import StudentPageHeader from "../components/StudentPageHeader";
 import { getStudentById, studentTutes } from "../data/studentMockData";
 
 export default function StudentTutes() {
@@ -14,26 +16,14 @@ export default function StudentTutes() {
 
   const filteredRecords = records.filter((record) => {
     const searchText = search.toLowerCase();
-
-    return (
-      record.title.toLowerCase().includes(searchText) ||
-      record.subject.toLowerCase().includes(searchText)
-    );
+    return record.title.toLowerCase().includes(searchText) || record.subject.toLowerCase().includes(searchText);
   });
 
-  const contentState =
-    records.length === 0
-      ? "empty"
-      : filteredRecords.length === 0
-        ? "no-results"
-        : "success";
-
-  const visibleState =
-    pageState === "success" ? contentState : pageState;
+  const contentState = records.length === 0 ? "empty" : filteredRecords.length === 0 ? "no-results" : "success";
+  const visibleState = pageState === "success" ? contentState : pageState;
 
   function handleRetry() {
     setPageState("loading");
-
     setTimeout(() => {
       setPageState("success");
     }, 800);
@@ -41,42 +31,20 @@ export default function StudentTutes() {
 
   return (
     <div>
-      <h1 className="text-3xl font-bold text-slate-900">
-        {t("tutes")}
-      </h1>
-      <p className="mt-2 text-slate-500">
-        {t("tutesDescription", { grade: student.grade })}
-      </p>
+      <StudentPageHeader
+        eyebrow={t("grade", { grade: student.grade })}
+        title={t("tutes")}
+        description={t("tutesDescription", { grade: student.grade })}
+      />
 
-      <div className="mt-6">
-        <DevStateControls value={pageState} onChange={setPageState} />
-        <label
-          htmlFor="tute-search"
-          className="mb-2 block text-sm font-medium text-slate-700"
-        >
-          {t("searchTutesLabel")}
-        </label>
+      <DevStateControls value={pageState} onChange={setPageState} />
+      <SearchField id="tute-search" label={t("searchTutesLabel")} value={search} onChange={setSearch} placeholder={t("searchTutes")} visibleLabel />
 
-        <input
-          id="tute-search"
-          type="search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder={t("searchTutes")}
-          className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-        />
-      </div>
-
-      <div className="mt-6">
+      <div className="mt-16">
         <PageState state={visibleState} onRetry={handleRetry}>
-          <div className="grid gap-4 md:grid-cols-2">
-            {filteredRecords.map((record) => (
-              <MaterialCard
-                key={record.id}
-                material={record}
-                paymentStatus={student.paymentStatus}
-                type="Tute"
-              />
+          <div className="grid gap-x-6 gap-y-16 md:grid-cols-2">
+            {filteredRecords.map((record, index) => (
+              <MaterialCard key={record.id} material={record} paymentStatus={student.paymentStatus} type="Tute" index={index} />
             ))}
           </div>
         </PageState>

@@ -1,8 +1,10 @@
 import { useState } from "react";
 import DevStateControls from "../../components/DevStateControls";
 import PageState from "../../components/PageState";
+import { FadeRise, Meta, Section } from "../../components/editorial";
 import useLanguage from "../../i18n/useLanguage";
 import PaymentStatus from "../components/PaymentStatus";
+import StudentPageHeader from "../components/StudentPageHeader";
 import { getStudentById } from "../data/studentMockData";
 
 export default function StudentProfile() {
@@ -20,34 +22,34 @@ export default function StudentProfile() {
 
   return (
     <div>
-      <h1 className="text-3xl font-bold text-slate-900">{t("profile")}</h1>
-      <p className="mt-2 text-slate-500">
-        {t("profileDescription")}
-      </p>
+      <StudentPageHeader eyebrow={t("studentPortal")} title={t("profile")} description={t("profileDescription")} />
 
-      <div className="mt-6">
-        <DevStateControls value={pageState} onChange={setPageState} />
-      </div>
+      <DevStateControls value={pageState} onChange={setPageState} />
 
       <PageState state={pageState} onRetry={() => setPageState("success")}>
-        <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div className="grid gap-5 sm:grid-cols-2">
-            {fields.map(([label, value]) => (
-              <div key={label}>
-                <p className="text-sm text-slate-500">{label}</p>
-                <p className="mt-1 font-semibold capitalize text-slate-900">
-                  {value}
-                </p>
-              </div>
+        <Section index="01" label={student.fullName}>
+          <dl className="border-t border-foreground">
+            {fields.map(([label, value], index) => (
+              <FadeRise
+                key={label}
+                delay={index * 50}
+                className="grid gap-2 border-b border-border py-5 sm:grid-cols-3 sm:items-baseline sm:gap-6"
+              >
+                <Meta as="dt">{label}</Meta>
+                <dd className="text-xl font-medium tracking-tight capitalize sm:col-span-2">{value}</dd>
+              </FadeRise>
             ))}
-            <div>
-              <p className="text-sm text-slate-500">{t("paymentStatus")}</p>
-              <div className="mt-2">
+            <FadeRise
+              delay={fields.length * 50}
+              className="grid gap-2 border-b border-border py-5 sm:grid-cols-3 sm:items-baseline sm:gap-6"
+            >
+              <Meta as="dt">{t("paymentStatus")}</Meta>
+              <dd className="sm:col-span-2">
                 <PaymentStatus status={student.paymentStatus} />
-              </div>
-            </div>
-          </div>
-        </section>
+              </dd>
+            </FadeRise>
+          </dl>
+        </Section>
       </PageState>
     </div>
   );

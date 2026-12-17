@@ -1,22 +1,18 @@
-import { BookOpen, CalendarDays, CreditCard } from "lucide-react";
 import { useState } from "react";
 import DevStateControls from "../../components/DevStateControls";
 import PageState from "../../components/PageState";
+import { FadeRise, Meta, Section } from "../../components/editorial";
 import useLanguage from "../../i18n/useLanguage";
 import ClassCard from "../components/ClassCard";
 import PaymentStatus from "../components/PaymentStatus";
-import {
-  getStudentById,
-  studentClasses,
-} from "../data/studentMockData";
+import StudentPageHeader from "../components/StudentPageHeader";
+import { getStudentById, studentClasses } from "../data/studentMockData";
 
 export default function StudentDashboard() {
   const [pageState, setPageState] = useState("success");
   const { t } = useLanguage();
   const student = getStudentById(sessionStorage.getItem("student-id"));
-  const nextClass = studentClasses.find(
-    (classItem) => classItem.grade === student.grade,
-  );
+  const nextClass = studentClasses.find((classItem) => classItem.grade === student.grade);
 
   function handleJoin() {
     window.alert(t("zoomAlert"));
@@ -24,92 +20,54 @@ export default function StudentDashboard() {
 
   return (
     <div>
-      <div>
-        <p className="text-sm font-medium text-indigo-600">
-          {t("studentPortal")}
-        </p>
+      <StudentPageHeader
+        eyebrow={t("studentPortal")}
+        title={t("welcome", { name: student.fullName })}
+        description={t("studentDetails", { grade: student.grade, school: student.school })}
+      />
 
-        <h1 className="mt-1 text-3xl font-bold text-slate-900">
-          {t("welcome", { name: student.fullName })}
-        </h1>
-
-        <p className="mt-2 text-slate-500">
-          {t("studentDetails", {
-            grade: student.grade,
-            school: student.school,
-          })}
-        </p>
-      </div>
-
-      <div className="mt-6">
-        <DevStateControls value={pageState} onChange={setPageState} />
-      </div>
+      <DevStateControls value={pageState} onChange={setPageState} />
 
       <PageState state={pageState} onRetry={() => setPageState("success")}>
         {student.paymentStatus !== "paid" && (
-          <div className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700">
+          <p role="alert" className="mb-16 border-l border-destructive pl-4 text-destructive">
             {t("unpaidWarning")}
-          </div>
+          </p>
         )}
 
-        <section className="mt-8 grid gap-5 md:grid-cols-3">
-        <article className="rounded-2xl bg-white p-5 shadow-sm">
-          <CalendarDays className="text-indigo-600" />
+        <section className="grid gap-x-6 gap-y-14 pb-16 md:grid-cols-3 md:pb-24">
+          <FadeRise className="border-t border-foreground pt-4">
+            <Meta>{t("nextClass")}</Meta>
+            <p className="display mt-6 text-4xl md:text-5xl">{nextClass?.subject ?? t("noUpcomingClass")}</p>
+            <p className="mt-4 text-sm text-muted-foreground">
+              {nextClass ? t("classDateTime", { date: nextClass.date, time: nextClass.time }) : t("checkLater")}
+            </p>
+          </FadeRise>
 
-          <p className="mt-4 text-sm text-slate-500">{t("nextClass")}</p>
+          <FadeRise delay={80} className="border-t border-foreground pt-4">
+            <Meta>{t("paymentStatus")}</Meta>
+            <div className="mt-6">
+              <PaymentStatus status={student.paymentStatus} />
+            </div>
+          </FadeRise>
 
-          <h2 className="mt-1 text-lg font-bold text-slate-900">
-            {nextClass?.subject ?? t("noUpcomingClass")}
-          </h2>
-
-          <p className="mt-2 text-sm text-slate-600">
-            {nextClass
-              ? t("classDateTime", {
-                  date: nextClass.date,
-                  time: nextClass.time,
-                })
-              : t("checkLater")}
-          </p>
-        </article>
-
-        <article className="rounded-2xl bg-white p-5 shadow-sm">
-          <CreditCard className="text-emerald-600" />
-
-          <p className="mt-4 text-sm text-slate-500">
-            {t("paymentStatus")}
-          </p>
-
-          <div className="mt-2">
-            <PaymentStatus status={student.paymentStatus} />
-          </div>
-        </article>
-
-        <article className="rounded-2xl bg-white p-5 shadow-sm">
-          <BookOpen className="text-amber-600" />
-
-          <p className="mt-4 text-sm text-slate-500">
-            {t("purchasedCourses")}
-          </p>
-
-          <h2 className="mt-1 text-lg font-bold text-slate-900">
-            {student.purchasedCourseIds.length}
-          </h2>
-        </article>
+          <FadeRise delay={160} className="border-t border-foreground pt-4">
+            <Meta>{t("purchasedCourses")}</Meta>
+            <p className="display mt-6 text-6xl tabular-nums md:text-7xl">
+              {String(student.purchasedCourseIds.length).padStart(2, "0")}
+            </p>
+          </FadeRise>
         </section>
 
-        <section className="mt-8">
-        <h2 className="text-xl font-bold text-slate-900">
-          {t("upcomingClass")}
-        </h2>
-
-          <div className="mt-4">
-            {nextClass ? (
+        <Section index="01" label={t("upcomingClass")}>
+          {nextClass ? (
+            <div className="max-w-2xl">
               <ClassCard classItem={nextClass} onJoin={handleJoin} />
-            ) : (
-              <PageState state="empty" />
-            )}
-          </div>
-        </section>
+            </div>
+          ) : (
+            <PageState state="empty" />
+          )}
+        </Section>
       </PageState>
     </div>
   );

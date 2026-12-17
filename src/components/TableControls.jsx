@@ -7,46 +7,33 @@ export default function TableControls({
   onFilterChange,
 }) {
   return (
-    <div className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-3">
-      <div>
-        <label
-          htmlFor="table-search"
-          className="mb-1 block text-sm font-medium text-slate-700"
-        >
+    <div className="grid gap-8 md:grid-cols-12 md:gap-6">
+      <div className="md:col-span-6">
+        <label htmlFor="table-search" className="meta block">
           Search
         </label>
-
         <input
           id="table-search"
           type="search"
           value={searchValue}
           onChange={(event) => onSearchChange(event.target.value)}
           placeholder={searchPlaceholder}
-          className="w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+          className="field mt-2 text-lg"
         />
       </div>
 
       {filters.map((filter) => (
-        <div key={filter.key}>
-          <label
-            htmlFor={`filter-${filter.key}`}
-            className="mb-1 block text-sm font-medium text-slate-700"
-          >
+        <div key={filter.key} className="md:col-span-3">
+          <label htmlFor={`filter-${filter.key}`} className="meta block">
             {filter.label}
           </label>
-
           <select
             id={`filter-${filter.key}`}
             value={filterValues[filter.key] ?? ""}
-            onChange={(event) =>
-              onFilterChange(filter.key, event.target.value)
-            }
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+            onChange={(event) => onFilterChange(filter.key, event.target.value)}
+            className="field mt-2 cursor-pointer text-lg"
           >
-            <option value="">
-              All {filter.label.toLowerCase()}
-            </option>
-
+            <option value="">All {filter.label.toLowerCase()}</option>
             {filter.options.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}

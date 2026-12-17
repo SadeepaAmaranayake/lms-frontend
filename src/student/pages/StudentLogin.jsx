@@ -1,19 +1,9 @@
 import { useEffect, useState } from "react";
-import { GraduationCap, Phone } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { GenerativeTree } from "@/components/ui/generative-tree";
+import { FadeRise, Media, Meta, RevealText } from "../../components/editorial";
 
 import useLanguage from "../../i18n/useLanguage";
 import LanguageToggle from "../components/LanguageToggle";
@@ -64,103 +54,95 @@ export default function StudentLogin() {
   }
 
   return (
-    <main className="grid min-h-svh lg:grid-cols-2">
-      <section
-        aria-hidden="true"
-        className="relative hidden min-h-svh overflow-hidden bg-[#0a0a0a] lg:block"
-      >
-        {showTree ? (
-          <GenerativeTree
-            className="absolute inset-0"
-            style={{ pointerEvents: "none" }}
-            speed={0.65}
-            particleAmount={0.5}
-            hue={170}
-          />
-        ) : (
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,#193954,#0a0a0a_70%)]" />
-        )}
-      </section>
+    <main className="flex min-h-svh flex-col bg-background px-5 sm:px-10 lg:px-16">
+      <FadeRise as="header" className="flex items-baseline justify-between border-b border-foreground pt-6 pb-3">
+        <Link to="/student" className="link-quiet text-[15px] font-medium tracking-tight">
+          LessonFlow
+        </Link>
+        <LanguageToggle />
+      </FadeRise>
 
-      <section className="flex min-h-svh items-center justify-center bg-slate-50 px-4 py-8 sm:px-8">
-          <Card className="w-full max-w-md shadow-xl">
-            <CardHeader>
-              <div className="mb-4 flex items-center justify-between gap-3">
-                <span className="grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground">
-                  <GraduationCap className="size-5" />
-                </span>
+      <div className="grid flex-1 gap-16 py-16 md:py-24 lg:grid-cols-12 lg:gap-6">
+        <figure aria-hidden="true" className="hidden lg:col-span-5 lg:block">
+          <Media ratio="aspect-[4/5]" className="bg-[#0a0a0a]">
+            {showTree ? (
+              <GenerativeTree
+                className="media-fill"
+                style={{ pointerEvents: "none" }}
+                speed={0.65}
+                particleAmount={0.5}
+                hue={170}
+                saturation={0}
+              />
+            ) : (
+              <div className="media-fill bg-[radial-gradient(circle_at_50%_45%,#2a2a2a,#0a0a0a_70%)]" />
+            )}
+          </Media>
+          <figcaption className="meta mt-3 flex justify-between">
+            <span>Fig. 01 — Growth</span>
+            <span>4:5</span>
+          </figcaption>
+        </figure>
 
-                <LanguageToggle />
-              </div>
-
-              <CardTitle className="text-2xl">
-                {t("loginTitle")}
-              </CardTitle>
-
-              <CardDescription>
+        <section className="flex flex-col justify-between gap-16 lg:col-span-6 lg:col-start-7">
+          <div>
+            <Meta>01 — {t("studentPortal")}</Meta>
+            <RevealText as="h1" className="display mt-8 text-5xl sm:text-7xl">
+              {t("loginTitle")}
+            </RevealText>
+            <FadeRise delay={250}>
+              <p className="mt-6 max-w-sm text-[15px] leading-relaxed text-muted-foreground">
                 {t("loginDescription")}
-              </CardDescription>
-            </CardHeader>
+              </p>
+            </FadeRise>
+          </div>
 
-            <CardContent>
-              {import.meta.env.DEV && (
-                <Alert className="mb-6 border-amber-300 bg-amber-50">
-                  <AlertDescription className="text-amber-900">
-                    {t("loginDevNotice")}
-                  </AlertDescription>
-                </Alert>
+          <FadeRise delay={350} className="max-w-md">
+            {import.meta.env.DEV && (
+              <p className="meta mb-10 border-y border-dashed border-border py-3 normal-case tracking-normal">
+                {t("loginDevNotice")}
+              </p>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-8">
+              <label htmlFor="student-phone" className="block">
+                <span className="meta">{t("phoneNumber")}</span>
+                <input
+                  id="student-phone"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  required
+                  value={phone}
+                  placeholder="0771234567"
+                  className="field mt-2 text-2xl tracking-tight tabular-nums"
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={error ? "student-login-error" : undefined}
+                  onChange={(event) => {
+                    setPhone(event.target.value);
+                    setError("");
+                  }}
+                />
+              </label>
+
+              {error && (
+                <p id="student-login-error" role="alert" className="border-l border-destructive pl-4 text-sm text-destructive">
+                  {error}
+                </p>
               )}
 
-              <form onSubmit={handleSubmit} className="space-y-5">
-                <div className="space-y-2">
-                  <Label htmlFor="student-phone">
-                    {t("phoneNumber")}
-                  </Label>
+              <button type="submit" className="btn w-full justify-between">
+                {t("continue")}
+                <ArrowRight size={16} strokeWidth={1.5} />
+              </button>
+            </form>
 
-                  <div className="relative">
-                    <Phone
-                      aria-hidden="true"
-                      className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-                    />
-
-                    <Input
-                      id="student-phone"
-                      type="tel"
-                      inputMode="tel"
-                      autoComplete="tel"
-                      required
-                      value={phone}
-                      placeholder="0771234567"
-                      className="h-12 pl-9"
-                      aria-invalid={Boolean(error)}
-                      onChange={(event) => {
-                        setPhone(event.target.value);
-                        setError("");
-                      }}
-                    />
-                  </div>
-                </div>
-
-                {error && (
-                  <Alert variant="destructive">
-                    <AlertDescription>{error}</AlertDescription>
-                  </Alert>
-                )}
-
-                <Button type="submit" className="h-12 w-full">
-                  {t("continue")}
-                </Button>
-              </form>
-
-              <Link
-                to="/student"
-                className="mt-6 block text-center text-sm text-muted-foreground underline-offset-4 hover:underline"
-              >
-                {t("meetTeacher")}
-              </Link>
-            </CardContent>
-          </Card>
-      </section>
+            <Link to="/student" className="meta link-quiet mt-8 inline-block text-foreground">
+              {t("meetTeacher")} ↗
+            </Link>
+          </FadeRise>
+        </section>
+      </div>
     </main>
   );
 }

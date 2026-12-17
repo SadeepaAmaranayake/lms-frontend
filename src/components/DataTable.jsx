@@ -1,22 +1,12 @@
-import {
-  ArrowDown,
-  ArrowUp,
-  ArrowUpDown,
-  Pencil,
-  Trash2,
-} from "lucide-react";
 import EmptyState from "./EmptyState";
 import StatusBadge from "./StatusBadge";
 
-export default function DataTable({
-  columns,
-  rows,
-  onEdit,
-  onDelete,
-  emptyTitle,
-  sortConfig,
-  onSort,
-}) {
+function SortMark({ active, direction }) {
+  if (!active) return <span className="opacity-0 transition-opacity duration-500 group-hover:opacity-100">↕</span>;
+  return <span>{direction === "asc" ? "↑" : "↓"}</span>;
+}
+
+export default function DataTable({ columns, rows, onEdit, onDelete, emptyTitle, sortConfig, onSort }) {
   if (rows.length === 0) {
     return <EmptyState title={emptyTitle} />;
   }
@@ -24,103 +14,74 @@ export default function DataTable({
   const showActions = Boolean(onEdit || onDelete);
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[720px] border-collapse text-left">
-          <thead className="bg-slate-50">
-            <tr>
-              {columns.map((column) => {
-                const isActive = sortConfig?.key === column.key;
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[720px] border-collapse text-left">
+        <thead>
+          <tr className="border-b border-foreground">
+            {columns.map((column) => {
+              const isActive = sortConfig?.key === column.key;
 
-                return (
-                  <th
-                    key={column.key}
-                    className="border-b border-slate-200 px-5 py-3.5"
+              return (
+                <th key={column.key} className="py-3 pr-6 font-normal" aria-sort={isActive ? (sortConfig.direction === "asc" ? "ascending" : "descending") : undefined}>
+                  <button
+                    type="button"
+                    onClick={() => onSort(column.key)}
+                    className={`group meta inline-flex items-center gap-2 ${isActive ? "text-foreground" : ""}`}
                   >
-                    <button
-                      type="button"
-                      onClick={() => onSort(column.key)}
-                      className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500 hover:text-indigo-700"
-                    >
-                      {column.label}
+                    {column.label}
+                    <SortMark active={isActive} direction={sortConfig?.direction} />
+                  </button>
+                </th>
+              );
+            })}
+            {showActions && <th className="meta py-3 text-right font-normal">Actions</th>}
+          </tr>
+        </thead>
 
-                      {!isActive && <ArrowUpDown size={14} />}
-
-                      {isActive &&
-                        sortConfig.direction === "asc" && (
-                          <ArrowUp size={14} />
-                        )}
-
-                      {isActive &&
-                        sortConfig.direction === "desc" && (
-                          <ArrowDown size={14} />
-                        )}
-                    </button>
-                  </th>
-                );
-              })}
+        <tbody>
+          {rows.map((row, index) => (
+            <tr
+              key={row.id}
+              className="fade-rise border-b border-border"
+              style={{ "--reveal-delay": `${index * 50}ms` }}
+            >
+              {columns.map((column, columnIndex) => (
+                <td
+                  key={column.key}
+                  className={`py-5 pr-6 align-baseline text-[15px] ${
+                    columnIndex === 0 ? "font-medium tracking-tight text-foreground" : "text-muted-foreground"
+                  }`}
+                >
+                  {column.badge ? (
+                    <StatusBadge value={row[column.key]} />
+                  ) : column.grade ? (
+                    `Grade ${row[column.key]}`
+                  ) : (
+                    row[column.key]
+                  )}
+                </td>
+              ))}
 
               {showActions && (
-                <th className="border-b border-slate-200 px-5 py-3.5 text-right text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Actions
-                </th>
+                <td className="py-5 text-right align-baseline">
+                  <div className="flex justify-end gap-5">
+                    {onEdit && (
+                      <button type="button" onClick={() => onEdit(row)} aria-label="Edit record" className="meta link-quiet text-foreground">
+                        Edit
+                      </button>
+                    )}
+                    {onDelete && (
+                      <button type="button" onClick={() => onDelete(row)} aria-label="Delete record" className="meta link-quiet text-destructive">
+                        Delete
+                      </button>
+                    )}
+                  </div>
+                </td>
               )}
             </tr>
-          </thead>
-
-          <tbody>
-            {rows.map((row) => (
-              <tr
-                key={row.id}
-                className="border-b border-slate-100 last:border-0 hover:bg-slate-50/70"
-              >
-                {columns.map((column) => (
-                  <td
-                    key={column.key}
-                    className="px-5 py-4 text-sm text-slate-700"
-                  >
-                    {column.badge ? (
-                      <StatusBadge value={row[column.key]} />
-                    ) : column.grade ? (
-                      `Grade ${row[column.key]}`
-                    ) : (
-                      row[column.key]
-                    )}
-                  </td>
-                ))}
-
-                {showActions && (
-                  <td className="px-5 py-4">
-                    <div className="flex justify-end gap-2">
-                      {onEdit && (
-                        <button
-                          type="button"
-                          onClick={() => onEdit(row)}
-                          aria-label="Edit record"
-                          className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
-                        >
-                          <Pencil size={16} />
-                        </button>
-                      )}
-
-                      {onDelete && (
-                        <button
-                          type="button"
-                          onClick={() => onDelete(row)}
-                          aria-label="Delete record"
-                          className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

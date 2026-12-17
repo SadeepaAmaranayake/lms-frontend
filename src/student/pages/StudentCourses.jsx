@@ -1,12 +1,13 @@
+import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import DevStateControls from "../../components/DevStateControls";
 import PageState from "../../components/PageState";
+import { FadeRise, Meta } from "../../components/editorial";
 import useLanguage from "../../i18n/useLanguage";
 import LockedContent from "../components/LockedContent";
-import {
-  getStudentById,
-  studentCourses,
-} from "../data/studentMockData";
+import SearchField from "../components/SearchField";
+import StudentPageHeader from "../components/StudentPageHeader";
+import { getStudentById, studentCourses } from "../data/studentMockData";
 
 export default function StudentCourses() {
   const [pageState, setPageState] = useState("success");
@@ -14,75 +15,54 @@ export default function StudentCourses() {
   const { t } = useLanguage();
   const student = getStudentById(sessionStorage.getItem("student-id"));
   const filteredCourses = studentCourses.filter((course) =>
-    `${course.title} ${course.subject}`
-      .toLowerCase()
-      .includes(search.toLowerCase()),
+    `${course.title} ${course.subject}`.toLowerCase().includes(search.toLowerCase()),
   );
   const contentState =
-    studentCourses.length === 0
-      ? "empty"
-      : filteredCourses.length === 0
-        ? "no-results"
-        : "success";
+    studentCourses.length === 0 ? "empty" : filteredCourses.length === 0 ? "no-results" : "success";
   const visibleState = pageState === "success" ? contentState : pageState;
 
   return (
     <div>
-      <h1 className="text-3xl font-bold text-slate-900">{t("courses")}</h1>
-      <p className="mt-2 text-slate-500">
-        {t("coursesDescription")}
-      </p>
+      <StudentPageHeader eyebrow={t("studentPortal")} title={t("courses")} description={t("coursesDescription")} />
 
-      <div className="mt-6">
-        <DevStateControls value={pageState} onChange={setPageState} />
-        <input
-          type="search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder={t("searchCourses")}
-          aria-label={t("searchCourses")}
-          className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-        />
-      </div>
+      <DevStateControls value={pageState} onChange={setPageState} />
+      <SearchField id="course-search" label={t("searchCourses")} value={search} onChange={setSearch} placeholder={t("searchCourses")} />
 
-      <div className="mt-6">
+      <div className="mt-16">
         <PageState state={visibleState} onRetry={() => setPageState("success")}>
-          <div className="grid gap-4 lg:grid-cols-2">
-            {filteredCourses.map((course) => {
+          <ul className="border-t border-foreground">
+            {filteredCourses.map((course, index) => {
               const purchased = student.purchasedCourseIds.includes(course.id);
 
               return (
-                <article
+                <FadeRise
+                  as="li"
                   key={course.id}
-                  className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+                  delay={index * 70}
+                  className="grid gap-6 border-b border-border py-10 md:grid-cols-12 md:py-14"
                 >
-                  <p className="text-sm font-medium text-indigo-600">
-                    {course.subject}
-                  </p>
-                  <h2 className="mt-1 text-lg font-bold text-slate-900">
-                    {course.title}
-                  </h2>
-                  <p className="mt-2 text-sm text-slate-500">
-                    {course.description}
-                  </p>
-
-                  <div className="mt-5">
+                  <div className="md:col-span-3">
+                    <Meta className="text-foreground">{String(index + 1).padStart(2, "0")}</Meta>
+                    <Meta className="mt-1">{course.subject}</Meta>
+                  </div>
+                  <div className="md:col-span-5">
+                    <h2 className="display text-4xl md:text-5xl">{course.title}</h2>
+                    <p className="mt-4 max-w-md text-muted-foreground">{course.description}</p>
+                  </div>
+                  <div className="md:col-span-4 md:self-end md:justify-self-end">
                     {purchased ? (
-                      <button
-                        type="button"
-                        onClick={() => window.alert(t("courseAlert"))}
-                        className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
-                      >
+                      <button type="button" onClick={() => window.alert(t("courseAlert"))} className="btn">
                         {t("openCourse")}
+                        <ArrowUpRight size={16} strokeWidth={1.5} />
                       </button>
                     ) : (
                       <LockedContent reason={t("courseLocked")} />
                     )}
                   </div>
-                </article>
+                </FadeRise>
               );
             })}
-          </div>
+          </ul>
         </PageState>
       </div>
     </div>

@@ -3,6 +3,8 @@ import DevStateControls from "../../components/DevStateControls";
 import PageState from "../../components/PageState";
 import useLanguage from "../../i18n/useLanguage";
 import PaymentStatus from "../components/PaymentStatus";
+import SearchField from "../components/SearchField";
+import StudentPageHeader from "../components/StudentPageHeader";
 import { getStudentById } from "../data/studentMockData";
 
 export default function StudentPayments() {
@@ -11,62 +13,48 @@ export default function StudentPayments() {
   const { t } = useLanguage();
   const student = getStudentById(sessionStorage.getItem("student-id"));
   const filteredPayments = student.payments.filter((payment) =>
-    `${payment.month} ${payment.year} ${payment.reference}`
-      .toLowerCase()
-      .includes(search.toLowerCase()),
+    `${payment.month} ${payment.year} ${payment.reference}`.toLowerCase().includes(search.toLowerCase()),
   );
   const contentState =
-    student.payments.length === 0
-      ? "empty"
-      : filteredPayments.length === 0
-        ? "no-results"
-        : "success";
+    student.payments.length === 0 ? "empty" : filteredPayments.length === 0 ? "no-results" : "success";
   const visibleState = pageState === "success" ? contentState : pageState;
 
   return (
     <div>
-      <h1 className="text-3xl font-bold text-slate-900">{t("payments")}</h1>
-      <p className="mt-2 text-slate-500">{t("paymentsDescription")}</p>
+      <StudentPageHeader eyebrow={t("studentPortal")} title={t("payments")} description={t("paymentsDescription")} />
 
-      <div className="mt-6">
-        <DevStateControls value={pageState} onChange={setPageState} />
-        <input
-          type="search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder={t("searchPayments")}
-          aria-label={t("searchPayments")}
-          className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-        />
-      </div>
+      <DevStateControls value={pageState} onChange={setPageState} />
+      <SearchField id="payment-search" label={t("searchPayments")} value={search} onChange={setSearch} placeholder={t("searchPayments")} />
 
-      <div className="mt-6">
+      <div className="mt-16">
         <PageState state={visibleState} onRetry={() => setPageState("success")}>
-          <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <table className="min-w-full text-left text-sm">
-              <thead className="bg-slate-50 text-slate-600">
-                <tr>
-                  <th className="px-5 py-3 font-semibold">{t("period")}</th>
-                  <th className="px-5 py-3 font-semibold">{t("amount")}</th>
-                  <th className="px-5 py-3 font-semibold">{t("status")}</th>
-                  <th className="px-5 py-3 font-semibold">{t("date")}</th>
-                  <th className="px-5 py-3 font-semibold">{t("reference")}</th>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[640px] text-left">
+              <thead>
+                <tr className="border-b border-foreground">
+                  {["period", "amount", "status", "date", "reference"].map((key) => (
+                    <th key={key} className="meta py-3 pr-6 font-normal">
+                      {t(key)}
+                    </th>
+                  ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filteredPayments.map((payment) => (
-                  <tr key={payment.id}>
-                    <td className="px-5 py-4">
+              <tbody>
+                {filteredPayments.map((payment, index) => (
+                  <tr
+                    key={payment.id}
+                    className="fade-rise border-b border-border"
+                    style={{ "--reveal-delay": `${index * 50}ms` }}
+                  >
+                    <td className="py-5 pr-6 text-[15px] font-medium tracking-tight">
                       {t(payment.month.toLowerCase())} {payment.year}
                     </td>
-                    <td className="px-5 py-4">
-                      LKR {payment.amount.toLocaleString()}
-                    </td>
-                    <td className="px-5 py-4">
+                    <td className="py-5 pr-6 text-[15px] tabular-nums">LKR {payment.amount.toLocaleString()}</td>
+                    <td className="py-5 pr-6">
                       <PaymentStatus status={payment.status} />
                     </td>
-                    <td className="px-5 py-4">{payment.paymentDate}</td>
-                    <td className="px-5 py-4">{payment.reference}</td>
+                    <td className="meta py-5 pr-6">{payment.paymentDate}</td>
+                    <td className="meta py-5 pr-6">{payment.reference}</td>
                   </tr>
                 ))}
               </tbody>

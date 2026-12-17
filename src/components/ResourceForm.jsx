@@ -56,13 +56,12 @@ export default function ResourceForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
+    <form onSubmit={handleSubmit} className="space-y-10">
       <ErrorMessage>{submitError}</ErrorMessage>
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-x-8 gap-y-8 sm:grid-cols-2">
         {fields.map((field) => {
           const isFile = field.type === "file";
           const sharedProps = {
-            key: field.key,
             label: field.label,
             required: field.required,
             error: errors[field.key],
@@ -81,11 +80,11 @@ export default function ResourceForm({
                 }),
           };
           if (field.type === "select") {
-            return <SelectField {...sharedProps} options={field.options} />;
+            return <SelectField key={field.key} {...sharedProps} options={field.options} />;
           }
 
           return (
-            <FormField {...sharedProps}
+            <FormField key={field.key} {...sharedProps}
               type={field.type ?? "text"}
               placeholder={field.placeholder}
               multiline={field.multiline}
@@ -96,17 +95,11 @@ export default function ResourceForm({
           );
         })}
       </div>
-      <div className="flex flex-col-reverse gap-3 border-t border-slate-100
-        pt-5 sm:flex-row sm:justify-end">
-        <button type="button" onClick={onCancel} disabled={submitting}
-          className="min-h-11 rounded-xl border border-slate-200 px-4 text-sm
-            font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">
+      <div className="flex flex-col-reverse gap-3 border-t border-border pt-6 sm:flex-row sm:justify-end">
+        <button type="button" onClick={onCancel} disabled={submitting} className="btn btn-ghost">
           Cancel
         </button>
-        <button type="submit" disabled={submitting}
-          className="min-h-11 rounded-xl bg-indigo-600 px-5 text-sm font-semibold
-            text-white hover:bg-indigo-700 disabled:cursor-not-allowed
-            disabled:opacity-60">
+        <button type="submit" disabled={submitting} className="btn">
           {submitting ? <LoadingSpinner label="Saving" /> : submitLabel}
         </button>
       </div>

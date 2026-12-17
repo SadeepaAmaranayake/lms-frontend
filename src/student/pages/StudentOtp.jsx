@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { ArrowRight } from "lucide-react";
 import { Navigate, useNavigate } from "react-router";
+import { FadeRise, Meta, RevealText } from "../../components/editorial";
 import useLanguage from "../../i18n/useLanguage";
 import LanguageToggle from "../components/LanguageToggle";
 import { getStudentById } from "../data/studentMockData";
@@ -35,76 +37,74 @@ export default function StudentOtp() {
   }
 
   return (
-    <div className="grid min-h-screen place-items-center bg-slate-100 px-4">
-      <div className="w-full max-w-md rounded-2xl bg-white p-7 shadow-lg">
-        <div className="mb-6 flex justify-end">
-          <LanguageToggle />
-        </div>
-        <h1 className="text-2xl font-bold text-slate-900">
-          {t("otpTitle")}
-        </h1>
+    <main className="flex min-h-svh flex-col bg-background px-5 sm:px-10 lg:px-16">
+      <FadeRise as="header" className="flex items-baseline justify-between border-b border-foreground pt-6 pb-3">
+        <span className="text-[15px] font-medium tracking-tight">LessonFlow</span>
+        <LanguageToggle />
+      </FadeRise>
 
-        <p className="mt-2 text-sm text-slate-500">
-          {t("otpDescription", { phone })}
-        </p>
+      <div className="grid flex-1 gap-16 py-16 md:py-24 lg:grid-cols-12 lg:gap-6">
+        <section className="lg:col-span-6">
+          <Meta>02 — {t("studentPortal")}</Meta>
+          <RevealText as="h1" className="display mt-8 text-5xl sm:text-7xl">
+            {t("otpTitle")}
+          </RevealText>
+          <FadeRise delay={250}>
+            <p className="mt-6 max-w-sm text-[15px] leading-relaxed text-muted-foreground">
+              {t("otpDescription", { phone })}
+            </p>
+          </FadeRise>
+        </section>
 
-        <div className="mt-5 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800">
-          {t("otpDevNotice")}
-        </div>
+        <FadeRise delay={350} as="section" className="max-w-md lg:col-span-4 lg:col-start-9 lg:self-end">
+          <p className="meta mb-10 border-y border-dashed border-border py-3 normal-case tracking-normal">
+            {t("otpDevNotice")}
+          </p>
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-5">
-          <div>
-            <label
-              htmlFor="otp"
-              className="mb-2 block text-sm font-medium text-slate-700"
-            >
-              {t("otpCode")}
+          <form onSubmit={handleSubmit} className="space-y-8">
+            <label htmlFor="otp" className="block">
+              <span className="meta">{t("otpCode")}</span>
+              <input
+                id="otp"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                value={otp}
+                onChange={(event) => {
+                  const value = event.target.value.replace(/\D/g, "");
+                  setOtp(value);
+                  setError("");
+                }}
+                placeholder="000000"
+                aria-invalid={Boolean(error)}
+                aria-describedby={error ? "otp-error" : undefined}
+                className="field mt-2 font-mono text-4xl tracking-[0.4em] tabular-nums"
+              />
             </label>
 
-            <input
-              id="otp"
-              type="text"
-              inputMode="numeric"
-              maxLength={6}
-              value={otp}
-              onChange={(event) => {
-                const value = event.target.value.replace(/\D/g, "");
-                setOtp(value);
-                setError("");
-              }}
-              placeholder="123456"
-              className="w-full rounded-lg border border-slate-300 px-4 py-3 text-center text-2xl tracking-[0.4em] outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-            />
-
             {error && (
-              <p className="mt-2 text-sm text-red-600">{error}</p>
+              <p id="otp-error" role="alert" className="border-l border-destructive pl-4 text-sm text-destructive">
+                {error}
+              </p>
             )}
-          </div>
 
-          <button
-            type="submit"
-            className="w-full rounded-lg bg-indigo-600 px-4 py-3 font-medium text-white hover:bg-indigo-700"
-          >
-            {t("verify")}
-          </button>
+            <button type="submit" className="btn w-full justify-between">
+              {t("verify")}
+              <ArrowRight size={16} strokeWidth={1.5} />
+            </button>
 
-          <button
-            type="button"
-            onClick={() => navigate("/student/login")}
-            className="w-full rounded-lg border border-slate-300 px-4 py-3 font-medium text-slate-700 hover:bg-slate-50"
-          >
-            {t("changePhone")}
-          </button>
-
-          <button
-            type="button"
-            disabled
-            className="w-full cursor-not-allowed text-sm text-slate-400"
-          >
-            {t("resendUnavailable")}
-          </button>
-        </form>
+            <div className="flex flex-col items-start gap-3 border-t border-border pt-4">
+              <button type="button" onClick={() => navigate("/student/login")} className="meta link-quiet text-foreground">
+                ← {t("changePhone")}
+              </button>
+              <button type="button" disabled className="meta cursor-not-allowed opacity-60">
+                {t("resendUnavailable")}
+              </button>
+            </div>
+          </form>
+        </FadeRise>
       </div>
-    </div>
+    </main>
   );
 }
