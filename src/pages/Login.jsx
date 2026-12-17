@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import classroom from "../assets/teacher-classroom.jpg";
 import { FadeRise, Media, Meta, RevealText } from "../components/editorial";
-import { YEAR } from "@/lib/format";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -20,23 +19,53 @@ export default function Login() {
       return;
     }
 
-    setError("Use the temporary email and password shown below.");
+    setError("The email or password is incorrect.");
+  }
+
+  function fieldProps(setter) {
+    return {
+      className: "field mt-2",
+      "aria-invalid": Boolean(error),
+      "aria-describedby": error ? "login-error" : undefined,
+      onChange: (event) => {
+        setter(event.target.value);
+        setError("");
+      },
+    };
   }
 
   return (
-    <main className="flex min-h-svh flex-col bg-background px-5 sm:px-10 lg:px-16">
-      <FadeRise as="header" className="flex items-baseline justify-between border-b border-foreground pt-6 pb-3">
-        <span className="text-[15px] font-medium tracking-tight">LessonFlow</span>
-        <Meta>Admin — 01 / {YEAR}</Meta>
-      </FadeRise>
+    <main className="stage flex min-h-svh flex-col bg-paper">
+      <header className="border-b border-hairline bg-surface">
+        <div className="mx-auto flex h-14 max-w-[1400px] items-center justify-between gap-4 pr-3 pl-5 sm:pr-8 sm:pl-10 lg:pr-14 lg:pl-16">
+          <span className="flex items-center gap-2.5">
+            <span aria-hidden="true" className="size-2.5 bg-brand" />
+            <span className="text-[15px] font-medium tracking-tight text-ink">LessonFlow</span>
+          </span>
+          <div className="flex items-center gap-4">
+            <Meta className="hidden sm:block">Admin Portal</Meta>
+            <Link
+              to="/student"
+              className="meta inline-flex min-h-11 items-center px-2 text-brand transition-colors duration-150 hover:bg-brand-soft"
+            >
+              Student portal →
+            </Link>
+          </div>
+        </div>
+      </header>
 
-      <div className="grid flex-1 gap-16 rhythm-y lg:grid-cols-12 lg:gap-6">
-        <section className="flex flex-col justify-between gap-16 lg:col-span-7">
+      <div className="mx-auto grid w-full max-w-[1400px] flex-1 gap-10 px-5 py-10 sm:px-10 lg:grid-cols-12 lg:gap-6 lg:px-16 lg:py-16">
+        <section className="flex flex-col justify-between gap-10 lg:col-span-7">
           <div>
             <Meta>Single-teacher LMS</Meta>
-            <RevealText as="h1" className="display mt-8 max-w-4xl text-5xl sm:text-7xl xl:text-8xl">
+            <RevealText as="h1" className="display mt-6 max-w-3xl text-[clamp(2.5rem,5vw,4.75rem)]">
               Run every class from one clear workspace.
             </RevealText>
+            <FadeRise delay={250}>
+              <p className="mt-5 max-w-md text-[15px] leading-relaxed text-stone">
+                Students, timetables, materials and monthly payments for Grades 6–13 in one place.
+              </p>
+            </FadeRise>
           </div>
           <figure className="hidden max-w-md lg:block">
             <Media src={classroom} alt="Classroom" ratio="aspect-[3/2]" delay={300} />
@@ -47,16 +76,16 @@ export default function Login() {
           </figure>
         </section>
 
-        <FadeRise delay={300} as="section" className="lg:col-span-4 lg:col-start-9 lg:self-end">
-          <div className="border-t border-foreground pt-4">
-            <Meta className="text-foreground">Sign in</Meta>
-          </div>
-          <h2 className="display mt-8 text-4xl">Welcome back.</h2>
-          <p className="mt-3 text-sm text-muted-foreground">
-            Sign in using the temporary administrator details.
-          </p>
+        <FadeRise
+          delay={200}
+          as="section"
+          className="border border-hairline border-t-2 border-t-brand bg-surface h-fit p-6 sm:p-8 lg:col-span-5 lg:self-center"
+        >
+          <Meta className="text-ink">Sign in</Meta>
+          <h2 className="display-app mt-4">Welcome back.</h2>
+          <p className="mt-2 text-sm text-stone">Sign in to manage your classes.</p>
 
-          <form onSubmit={handleSubmit} className="mt-12 space-y-8">
+          <form onSubmit={handleSubmit} className="mt-8 space-y-5">
             <label htmlFor="admin-email" className="block">
               <span className="meta">Email address</span>
               <input
@@ -66,13 +95,7 @@ export default function Login() {
                 required
                 autoComplete="username"
                 placeholder="teacher@example.com"
-                className="field mt-2 text-lg"
-                aria-invalid={Boolean(error)}
-                aria-describedby={error ? "login-error" : undefined}
-                onChange={(event) => {
-                  setEmail(event.target.value);
-                  setError("");
-                }}
+                {...fieldProps(setEmail)}
               />
             </label>
 
@@ -85,33 +108,34 @@ export default function Login() {
                 required
                 autoComplete="current-password"
                 placeholder="Enter your password"
-                className="field mt-2 text-lg"
-                aria-invalid={Boolean(error)}
-                aria-describedby={error ? "login-error" : undefined}
-                onChange={(event) => {
-                  setPassword(event.target.value);
-                  setError("");
-                }}
+                {...fieldProps(setPassword)}
               />
             </label>
 
             {error && (
-              <p id="login-error" role="alert" className="border-l border-destructive pl-4 text-sm text-destructive">
+              <p
+                id="login-error"
+                role="alert"
+                className="border-l-2 border-danger bg-danger-soft px-3.5 py-2.5 text-sm text-danger"
+              >
                 {error}
               </p>
             )}
 
             <button type="submit" className="btn w-full justify-between">
               Sign in
-              <ArrowRight size={16} strokeWidth={1.5} />
+              <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" />
             </button>
           </form>
 
-          <dl className="mt-12 space-y-2 border-t border-dashed border-border pt-4">
-            <Meta as="dt">Development login</Meta>
-            <dd className="meta text-foreground normal-case tracking-normal">admin@lessonflow.lk</dd>
-            <dd className="meta text-foreground normal-case tracking-normal">admin123</dd>
-          </dl>
+          {/* Development only: Vite strips this block from production builds. */}
+          {import.meta.env.DEV && (
+            <dl className="mt-8 space-y-1.5 border-t border-dashed border-hairline pt-4">
+              <Meta as="dt">Development login</Meta>
+              <dd className="font-mono text-xs text-ink">admin@lessonflow.lk</dd>
+              <dd className="font-mono text-xs text-ink">admin123</dd>
+            </dl>
+          )}
         </FadeRise>
       </div>
     </main>
