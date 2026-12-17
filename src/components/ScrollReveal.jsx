@@ -1,11 +1,14 @@
 import { useEffect } from "react";
 
-const SELECTOR = ".fade-rise:not(.in-view), .reveal-mask:not(.in-view), .media:not(.in-view)";
+const SELECTOR =
+  ".stage .fade-rise:not(.in-view), .stage .reveal-mask:not(.in-view), .stage .media:not(.in-view)";
 
 /**
- * Marks reveal targets with .in-view as they enter the viewport.
- * CSS keeps their animations paused until then. Watches the DOM so
- * route changes and late-rendered content are picked up automatically.
+ * Editorial tier only: marks reveal targets inside a .stage container with
+ * .in-view as they enter the viewport. CSS keeps their animations paused
+ * until then. Everything outside .stage animates immediately (workspace
+ * tier). Watches the DOM so route changes and late-rendered content are
+ * picked up automatically.
  */
 export default function ScrollReveal() {
   useEffect(() => {
@@ -28,7 +31,7 @@ export default function ScrollReveal() {
           }
         });
       },
-      { rootMargin: "0px 0px -8% 0px" },
+      { rootMargin: "0px 0px -2% 0px" },
     );
 
     const scan = () => document.querySelectorAll(SELECTOR).forEach((element) => intersections.observe(element));

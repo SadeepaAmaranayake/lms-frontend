@@ -1,62 +1,50 @@
-import { useEffect, useId, useRef } from "react";
+import { Dialog } from "@base-ui/react/dialog";
+import { X } from "lucide-react";
 
-export default function Modal({ open, title, description, onClose, children }) {
-  const titleId = useId();
-  const descriptionId = useId();
-  const dialogRef = useRef(null);
+const SIZES = {
+  sm: "max-w-md",
+  md: "max-w-xl",
+  lg: "max-w-2xl",
+};
 
-  useEffect(() => {
-    if (!open) return undefined;
-
-    const previousFocus = document.activeElement;
-    const frame = window.requestAnimationFrame(() => dialogRef.current?.focus());
-    function handleKeyDown(event) {
-      if (event.key === "Escape") onClose();
-    }
-
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      document.removeEventListener("keydown", handleKeyDown);
-      previousFocus?.focus?.();
-    };
-  }, [onClose, open]);
-
-  if (!open) return null;
-
+/**
+ * Accessible modal on @base-ui/react/dialog: focus trap + restore,
+ * Escape and backdrop dismiss, body scroll lock, aria-modal.
+ * Props are backwards compatible: { open, title, description, onClose, children }.
+ */
+export default function Modal({ open, title, description, onClose, children, size = "md" }) {
   return (
-    <div
-      className="overlay-in fixed inset-0 z-[60] grid place-items-center overflow-y-auto bg-foreground/35 p-4"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
+    <Dialog.Root
+      open={Boolean(open)}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) onClose?.();
       }}
     >
-      <section
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        aria-describedby={description ? descriptionId : undefined}
-        tabIndex={-1}
-        className="dialog-in w-full max-w-2xl border border-foreground bg-background outline-none"
-      >
-        <header className="flex items-start justify-between gap-6 border-b border-border px-6 pt-6 pb-5 sm:px-8">
-          <div>
-            <h2 id={titleId} className="display text-3xl">
-              {title}
-            </h2>
-            {description && (
-              <p id={descriptionId} className="mt-3 text-sm text-muted-foreground">
-                {description}
-              </p>
-            )}
-          </div>
-          <button type="button" aria-label="Close dialog" onClick={onClose} className="meta link-quiet text-foreground">
-            Close
-          </button>
-        </header>
-        <div className="px-6 py-8 sm:px-8">{children}</div>
-      </section>
-    </div>
+      <Dialog.Portal>
+        <Dialog.Backdrop className="dialog-backdrop fixed inset-0 z-[60] bg-ink/40" />
+        <Dialog.Popup
+          aria-modal="true"
+          className={`dialog-popup fixed top-1/2 left-1/2 z-[60] flex max-h-[90svh] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col border border-ink bg-surface outline-none ${
+            SIZES[size] ?? SIZES.md
+          }`}
+        >
+          <header className="flex shrink-0 items-start justify-between gap-4 border-b border-hairline py-4 pr-3 pl-5 sm:pl-6">
+            <div className="min-w-0 pt-1.5">
+              <Dialog.Title className="display-app text-2xl sm:text-[1.75rem]">{title}</Dialog.Title>
+              {description && (
+                <Dialog.Description className="mt-2 text-sm text-stone">{description}</Dialog.Description>
+              )}
+            </div>
+            <Dialog.Close
+              aria-label="Close dialog"
+              className="grid min-h-11 min-w-11 shrink-0 place-items-center text-ink transition-colors duration-150 hover:bg-surface-subtle"
+            >
+              <X size={18} strokeWidth={1.5} aria-hidden="true" />
+            </Dialog.Close>
+          </header>
+          <div className="min-h-0 flex-1 overflow-y-auto px-5 py-6 sm:px-6">{children}</div>
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

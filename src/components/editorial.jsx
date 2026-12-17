@@ -157,22 +157,34 @@ export function Figure({ label, value, note, delay = 0 }) {
   );
 }
 
-/** Text-only status tag: mono, uppercase, a square marker. */
-export function Tag({ children, tone = "ink" }) {
-  const marker = {
-    ink: "bg-foreground",
-    hollow: "border border-foreground bg-transparent",
-    alert: "bg-destructive",
-  }[tone];
+const TAG_TONES = {
+  success: { tag: "border-success-border bg-success-soft text-success", marker: "bg-success-dot" },
+  warning: { tag: "border-warning-border bg-warning-soft text-warning", marker: "bg-warning-dot" },
+  danger: { tag: "border-danger-border bg-danger-soft text-danger", marker: "bg-danger-dot" },
+  info: { tag: "border-info-border bg-info-soft text-info", marker: "bg-info-dot" },
+  ink: { tag: "border-ink bg-surface-subtle text-ink", marker: "bg-ink" },
+  neutral: { tag: "border-hairline bg-transparent text-stone", marker: "border border-stone bg-transparent" },
+};
+
+/* Backwards-compatible aliases. */
+const TONE_ALIASES = { alert: "danger", brand: "info", hollow: "neutral" };
+
+/**
+ * Semantic status tag: 1px border, soft tint, 6px square marker, mono caps.
+ * tone: success | warning | danger (alert) | info (brand) | ink | neutral (hollow)
+ */
+export function Tag({ children, tone = "neutral", className }) {
+  const styles = TAG_TONES[TONE_ALIASES[tone] ?? tone] ?? TAG_TONES.neutral;
 
   return (
     <span
       className={cn(
-        "meta inline-flex items-center gap-2 whitespace-nowrap",
-        tone === "alert" ? "text-destructive" : "text-foreground",
+        "inline-flex items-center gap-2 border px-2 py-1 font-mono text-[11px] uppercase tracking-[0.06em] whitespace-nowrap",
+        styles.tag,
+        className,
       )}
     >
-      <span aria-hidden="true" className={cn("size-1.5", marker)} />
+      <span aria-hidden="true" className={cn("size-1.5 shrink-0", styles.marker)} />
       {children}
     </span>
   );
