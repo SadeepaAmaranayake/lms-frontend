@@ -60,10 +60,10 @@ export default function SearchField({
                 type="button"
                 aria-pressed={active}
                 onClick={() => onChipChange?.(chip.value)}
-                className={`min-h-11 border px-3 font-mono text-[11px] tracking-[0.06em] uppercase transition-colors duration-150 ${
+                className={`min-h-11 rounded-full border px-4 text-sm font-medium transition-colors duration-150 ${
                   active
                     ? "border-brand bg-brand-soft text-brand"
-                    : "border-hairline bg-surface text-stone hover:border-ink hover:text-ink"
+                    : "border-hairline bg-surface text-stone hover:border-hairline-strong hover:text-ink"
                 }`}
               >
                 {chip.label}

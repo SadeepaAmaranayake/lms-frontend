@@ -213,13 +213,13 @@ export default function ResourcePage({
       {notice && (
         <div
           role="status"
-          className="mt-5 flex items-center justify-between gap-4 border border-l-2 border-success-border border-l-success bg-success-soft py-1 pr-1 pl-4 text-sm text-success"
+          className="mt-5 flex items-center justify-between gap-4 rounded-lg border border-success-border bg-success-soft py-1 pr-1 pl-4 text-sm text-success"
         >
           <span className="py-2">{notice}</span>
           <button
             type="button"
             onClick={() => setNotice("")}
-            className="meta min-h-9 shrink-0 px-2 text-success transition-colors duration-150 hover:bg-success-border/40"
+            className="min-h-11 shrink-0 rounded-md px-3 text-sm font-medium text-success transition-colors duration-150 hover:bg-success-border/40"
           >
             Dismiss
           </button>
@@ -254,7 +254,7 @@ export default function ResourcePage({
           }
         />
 
-        <div className="flex flex-col gap-3 border-x border-b border-hairline bg-paper px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-3 flex flex-col gap-3 px-1 sm:flex-row sm:items-center sm:justify-between">
           <p className="meta tabular-nums">
             Showing {paginatedRecords.length} of {filteredRecords.length} records
           </p>
@@ -264,7 +264,7 @@ export default function ResourcePage({
               type="button"
               disabled={visiblePage === 1}
               onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
-              className="meta min-h-10 border border-hairline bg-surface px-3 text-ink transition-colors duration-150 hover:border-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-hairline"
+              className="min-h-10 rounded-lg border border-hairline bg-surface px-3 text-sm font-medium text-ink transition-colors duration-150 hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-surface"
             >
               ← Prev
             </button>
@@ -275,7 +275,7 @@ export default function ResourcePage({
               type="button"
               disabled={visiblePage === totalPages}
               onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
-              className="meta min-h-10 border border-hairline bg-surface px-3 text-ink transition-colors duration-150 hover:border-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-hairline"
+              className="min-h-10 rounded-lg border border-hairline bg-surface px-3 text-sm font-medium text-ink transition-colors duration-150 hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-surface"
             >
               Next →
             </button>
@@ -283,7 +283,7 @@ export default function ResourcePage({
         </div>
       </div>
 
-      <p className="meta mt-4">Changes are temporary and reset when the page reloads.</p>
+      <p className="meta mt-4 text-xs">Changes are temporary and reset when the page reloads.</p>
 
       <Drawer
         open={Boolean(editor)}

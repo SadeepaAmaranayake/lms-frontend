@@ -51,17 +51,17 @@ export default function MaterialPreviewDrawer({ material, type, student, onClose
         </div>
       }
     >
-      <p className="flex items-start gap-2 border border-info-border bg-info-soft px-4 py-3 text-xs leading-relaxed text-info">
+      <p className="flex items-start gap-2 rounded-lg border border-info-border bg-info-soft px-4 py-3 text-xs leading-relaxed text-info">
         <ShieldCheck size={15} strokeWidth={1.75} aria-hidden="true" className="mt-px shrink-0" />
         {t("watermarkNotice", { name: student.fullName, phone: maskedPhone })}
       </p>
 
-      <figure className="relative mt-5 flex min-h-[320px] flex-col justify-between overflow-hidden border border-hairline bg-paper p-6 sm:p-8">
+      <figure className="relative mt-5 flex min-h-[320px] flex-col justify-between overflow-hidden rounded-xl border border-hairline bg-paper p-6 sm:p-8">
         <div>
           <Meta>{t("previewPage")}</Meta>
           <div aria-hidden="true" className="mt-6 space-y-2.5">
             {OUTLINE.map(([width, height], index) => (
-              <div key={index} className={`bg-hairline ${width} ${height}`} />
+              <div key={index} className={`rounded-full bg-hairline ${width} ${height}`} />
             ))}
           </div>
         </div>
@@ -79,7 +79,7 @@ export default function MaterialPreviewDrawer({ material, type, student, onClose
         </div>
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-3 right-3 border border-hairline bg-surface px-2 py-1 font-mono text-[10px] text-stone select-none"
+          className="pointer-events-none absolute top-3 right-3 rounded-md border border-hairline bg-surface px-2 py-1 font-mono text-[10px] text-stone select-none"
         >
           {watermark}
         </span>

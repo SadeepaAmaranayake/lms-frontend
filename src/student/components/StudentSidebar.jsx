@@ -1,4 +1,14 @@
-import { FileText, LayoutDashboard, LogOut, SquarePlay, UserRound, Video, Wallet } from "lucide-react";
+import {
+  ClipboardList,
+  FileText,
+  GraduationCap,
+  LayoutDashboard,
+  LogOut,
+  SquarePlay,
+  UserRound,
+  Video,
+  Wallet,
+} from "lucide-react";
 import { Link, NavLink } from "react-router";
 import { Meta } from "../../components/editorial";
 import useLanguage from "../../i18n/useLanguage";
@@ -6,40 +16,41 @@ import { studentBottomNav, studentNav } from "../data/studentNav";
 import LanguageToggle from "./LanguageToggle";
 import PaymentStatus from "./PaymentStatus";
 
-const TAB_ICONS = {
+/* One icon per nav label key; the bottom tabs reuse the same map. */
+const ICONS = {
   dashboard: LayoutDashboard,
   classes: Video,
   tutes: FileText,
+  papers: ClipboardList,
   courses: SquarePlay,
   payments: Wallet,
+  profile: UserRound,
+  aboutTeacher: GraduationCap,
 };
 
 function BrandMark() {
   return (
     <span className="flex items-center gap-2.5">
-      <span aria-hidden="true" className="size-2.5 shrink-0 bg-brand" />
-      <span className="text-[15px] font-medium tracking-tight text-ink">LessonFlow</span>
+      <span aria-hidden="true" className="size-3 shrink-0 rounded-[4px] bg-brand" />
+      <span className="text-base font-semibold tracking-tight text-ink">LessonFlow</span>
     </span>
   );
 }
 
-function SidebarLink({ item, index }) {
+function SidebarLink({ item }) {
   const { t } = useLanguage();
+  const Icon = ICONS[item.labelKey] ?? LayoutDashboard;
 
   return (
     <NavLink
       to={item.to}
       className={({ isActive }) =>
-        `flex min-h-11 items-center gap-3 border-l-2 px-5 text-sm transition-colors duration-150 ${
-          isActive
-            ? "border-brand bg-brand-soft font-medium text-brand"
-            : "border-transparent text-stone hover:bg-surface-subtle hover:text-ink"
+        `flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors duration-150 ${
+          isActive ? "bg-brand-soft text-brand" : "text-stone hover:bg-surface-subtle hover:text-ink"
         }`
       }
     >
-      <span className="w-5 shrink-0 font-mono text-[11px] tabular-nums opacity-70">
-        {String(index + 1).padStart(2, "0")}
-      </span>
+      <Icon size={18} strokeWidth={1.75} aria-hidden="true" className="shrink-0" />
       <span className="min-w-0">{t(item.labelKey)}</span>
     </NavLink>
   );
@@ -51,12 +62,12 @@ export default function StudentSidebar({ student, onLogout }) {
 
   return (
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-hairline bg-surface md:flex">
-      <div className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-hairline pr-3 pl-5">
+      <div className="flex h-16 shrink-0 items-center justify-between gap-2 pr-3 pl-5">
         <BrandMark />
         <LanguageToggle touch />
       </div>
 
-      <div className="shrink-0 border-b border-hairline bg-paper px-5 py-4">
+      <div className="mx-3 shrink-0 rounded-xl bg-paper px-4 py-3.5">
         <p className="truncate text-sm font-medium text-ink">{student.fullName}</p>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <Meta>{t("grade", { grade: student.grade })}</Meta>
@@ -64,21 +75,21 @@ export default function StudentSidebar({ student, onLogout }) {
         </div>
       </div>
 
-      <nav aria-label={t("portalNav")} className="min-h-0 flex-1 overflow-y-auto py-3">
-        <ul>
-          {studentNav.map((item, index) =>
+      <nav aria-label={t("portalNav")} className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
+        <ul className="space-y-1">
+          {studentNav.map((item) =>
             item.secondary ? null : (
               <li key={item.to}>
-                <SidebarLink item={item} index={index} />
+                <SidebarLink item={item} />
               </li>
             ),
           )}
         </ul>
-        <ul className="mt-4 border-t border-hairline pt-4">
-          {studentNav.map((item, index) =>
+        <ul className="mt-4 space-y-1 border-t border-hairline pt-4">
+          {studentNav.map((item) =>
             item.secondary ? (
               <li key={item.to}>
-                <SidebarLink item={item} index={index} />
+                <SidebarLink item={item} />
               </li>
             ) : null,
           )}
@@ -89,7 +100,7 @@ export default function StudentSidebar({ student, onLogout }) {
         <button
           type="button"
           onClick={onLogout}
-          className="flex min-h-11 w-full items-center gap-3 px-3 text-left text-sm text-stone transition-colors duration-150 hover:bg-danger-soft hover:text-danger"
+          className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm font-medium text-stone transition-colors duration-150 hover:bg-danger-soft hover:text-danger"
         >
           <LogOut size={16} strokeWidth={1.5} aria-hidden="true" />
           {t("logout")}
@@ -104,10 +115,10 @@ export function StudentTopBar({ student, onLogout }) {
   const { t } = useLanguage();
 
   return (
-    <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-2 border-b border-hairline bg-surface pr-1 pl-4 md:hidden">
+    <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-2 border-b border-hairline bg-surface pr-1 pl-4 md:hidden">
       <div className="flex min-w-0 items-center gap-2.5">
         <BrandMark />
-        <span className="meta shrink-0 border border-hairline bg-paper px-2 py-0.5 text-ink">
+        <span className="shrink-0 rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-medium text-brand">
           {t("grade", { grade: student.grade })}
         </span>
       </div>
@@ -116,7 +127,7 @@ export function StudentTopBar({ student, onLogout }) {
         <Link
           to="/student/profile"
           aria-label={t("profile")}
-          className="grid min-h-11 min-w-11 place-items-center text-ink transition-colors duration-150 hover:bg-surface-subtle"
+          className="grid min-h-11 min-w-11 place-items-center rounded-lg text-ink transition-colors duration-150 hover:bg-surface-subtle"
         >
           <UserRound size={18} strokeWidth={1.5} aria-hidden="true" />
         </Link>
@@ -124,7 +135,7 @@ export function StudentTopBar({ student, onLogout }) {
           type="button"
           onClick={onLogout}
           aria-label={t("logout")}
-          className="grid min-h-11 min-w-11 place-items-center text-ink transition-colors duration-150 hover:bg-danger-soft hover:text-danger"
+          className="grid min-h-11 min-w-11 place-items-center rounded-lg text-ink transition-colors duration-150 hover:bg-danger-soft hover:text-danger"
         >
           <LogOut size={18} strokeWidth={1.5} aria-hidden="true" />
         </button>
@@ -144,19 +155,29 @@ export function StudentBottomNav() {
     >
       <ul className="grid grid-cols-5">
         {studentBottomNav.map((item) => {
-          const Icon = TAB_ICONS[item.icon];
+          const Icon = ICONS[item.labelKey];
           return (
             <li key={item.to} className="min-w-0">
               <NavLink
                 to={item.to}
                 className={({ isActive }) =>
-                  `-mt-px flex min-h-14 flex-col items-center justify-center gap-1 border-t-2 px-1 transition-colors duration-150 ${
-                    isActive ? "border-brand bg-brand-soft/40 text-brand" : "border-transparent text-stone"
+                  `group flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 transition-colors duration-150 ${
+                    isActive ? "text-brand" : "text-stone"
                   }`
                 }
               >
-                <Icon size={18} strokeWidth={1.5} aria-hidden="true" />
-                <span className="max-w-full truncate text-[11px] leading-tight font-medium">{t(item.labelKey)}</span>
+                {({ isActive }) => (
+                  <>
+                    <span
+                      className={`grid h-7 w-12 place-items-center rounded-full transition-colors duration-150 ${
+                        isActive ? "bg-brand-soft" : ""
+                      }`}
+                    >
+                      <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
+                    </span>
+                    <span className="max-w-full truncate text-[11px] leading-tight font-medium">{t(item.labelKey)}</span>
+                  </>
+                )}
               </NavLink>
             </li>
           );

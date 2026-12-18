@@ -44,7 +44,7 @@ function GradePicker({ selected }) {
 
   return (
     <nav aria-label="Choose a grade" className="mt-5">
-      <ul className="grid grid-cols-5 gap-px border border-hairline bg-hairline sm:grid-cols-9">
+      <ul className="grid grid-cols-5 gap-2 sm:grid-cols-9">
         {cells.map((cell) => {
           const active = cell.id === selected;
           return (
@@ -53,14 +53,14 @@ function GradePicker({ selected }) {
                 to={cell.id ? `/students?grade=${cell.id}` : "/students"}
                 aria-current={active ? "page" : undefined}
                 aria-label={cell.id ? `Grade ${cell.id}, ${cell.count} students` : `All grades, ${cell.count} students`}
-                className={`flex min-h-14 flex-col justify-center border-t-2 px-3 py-2 transition-colors duration-150 ${
+                className={`flex min-h-14 flex-col justify-center rounded-xl border px-3 py-2 transition-colors duration-150 ${
                   active
-                    ? "border-brand bg-brand-soft text-brand"
-                    : "border-transparent bg-surface text-ink hover:bg-surface-subtle"
+                    ? "border-brand bg-brand-soft text-brand ring-1 ring-brand"
+                    : "border-hairline bg-surface text-ink shadow-[var(--shadow-card)] hover:border-hairline-strong"
                 }`}
               >
-                <span className="text-lg leading-none font-medium tracking-tight tabular-nums">{cell.label}</span>
-                <span className={`mt-1 font-mono text-[11px] tabular-nums ${active ? "text-brand" : "text-stone"}`}>
+                <span className="text-lg leading-none font-semibold tracking-tight tabular-nums">{cell.label}</span>
+                <span className={`mt-1 text-xs tabular-nums ${active ? "text-brand" : "text-stone"}`}>
                   {cell.count}
                 </span>
               </Link>
@@ -88,7 +88,7 @@ function GradeSummary({ grade }) {
   return (
     <section
       aria-label={`Grade ${grade.id} summary`}
-      className="flex flex-wrap items-center gap-x-8 gap-y-2 border-x border-b border-hairline bg-surface py-2 pr-2 pl-4"
+      className="surface-card mt-3 flex flex-wrap items-center gap-x-8 gap-y-2 py-2 pr-2 pl-5"
     >
       {facts.map(([label, value]) => (
         <p key={label} className="flex items-baseline gap-2 text-sm text-ink">
@@ -98,7 +98,7 @@ function GradeSummary({ grade }) {
       ))}
       <Link
         to="/tutes"
-        className="meta ml-auto inline-flex min-h-10 items-center gap-1.5 px-3 text-brand transition-colors duration-150 hover:bg-brand-soft"
+        className="ml-auto inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-brand transition-colors duration-150 hover:bg-brand-soft"
       >
         {materials.length} {materials.length === 1 ? "tute" : "tutes"}
         <ArrowUpRight size={12} strokeWidth={1.5} aria-hidden="true" />

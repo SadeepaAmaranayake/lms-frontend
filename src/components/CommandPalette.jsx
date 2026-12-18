@@ -118,10 +118,10 @@ export default function CommandPalette({ open, onOpenChange }) {
   return (
     <Dialog.Root open={Boolean(open)} onOpenChange={handleOpenChange}>
       <Dialog.Portal>
-        <Dialog.Backdrop className="dialog-backdrop fixed inset-0 z-[70] bg-ink/40" />
+        <Dialog.Backdrop className="dialog-backdrop fixed inset-0 z-[70] bg-ink/30" />
         <Dialog.Popup
           aria-modal="true"
-          className="dialog-popup fixed top-[12svh] left-1/2 z-[70] flex max-h-[70svh] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 flex-col border border-ink bg-surface outline-none"
+          className="dialog-popup fixed top-[12svh] left-1/2 z-[70] flex max-h-[70svh] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 flex-col overflow-hidden rounded-xl border border-hairline bg-surface shadow-[var(--shadow-overlay)] outline-none"
         >
           <Dialog.Title className="sr-only">Search workspace</Dialog.Title>
 
@@ -153,7 +153,7 @@ export default function CommandPalette({ open, onOpenChange }) {
 
             {groups.map((group) => (
               <div key={group.id} role="group" aria-labelledby={`${listboxId}-${group.id}`} className="pb-1">
-                <p id={`${listboxId}-${group.id}`} className="meta px-4 pt-3 pb-1.5">
+                <p id={`${listboxId}-${group.id}`} className="px-4 pt-3 pb-1.5 text-xs font-semibold text-stone">
                   {group.label}
                 </p>
                 {group.items.map((item) => {
@@ -170,8 +170,8 @@ export default function CommandPalette({ open, onOpenChange }) {
                       }}
                       onMouseMove={() => setActiveIndex(item.index)}
                       onClick={() => select(item)}
-                      className={`flex min-h-11 cursor-pointer items-center justify-between gap-4 border-l-2 px-4 py-2 transition-colors duration-150 ${
-                        active ? "border-brand bg-brand-soft text-ink" : "border-transparent text-ink"
+                      className={`mx-2 flex min-h-11 cursor-pointer items-center justify-between gap-4 rounded-lg px-3 py-2 transition-colors duration-150 ${
+                        active ? "bg-brand-soft text-ink" : "text-ink"
                       }`}
                     >
                       <span className="min-w-0">
@@ -191,7 +191,7 @@ export default function CommandPalette({ open, onOpenChange }) {
             ))}
           </div>
 
-          <div className="meta flex shrink-0 flex-wrap gap-x-4 gap-y-1 border-t border-hairline bg-paper px-4 py-2.5">
+          <div className="flex shrink-0 flex-wrap gap-x-4 gap-y-1 border-t border-hairline bg-paper px-4 py-2.5 text-xs text-stone">
             <span>↑↓ Navigate</span>
             <span>↵ Open</span>
             <span>Esc Close</span>

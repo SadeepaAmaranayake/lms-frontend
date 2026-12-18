@@ -47,7 +47,7 @@ export default function StudentProfile() {
           <div className="lg:col-span-4">
             <Link
               to="/student/teacher"
-              className="surface-card group flex min-h-12 items-center justify-between gap-4 px-5 py-4 text-sm font-medium text-ink transition-colors duration-150 hover:border-ink"
+              className="surface-card group flex min-h-12 items-center justify-between gap-4 px-5 py-4 text-sm font-medium text-ink transition-colors duration-150 hover:border-hairline-strong"
             >
               {t("aboutTeacher")}
               <ArrowUpRight

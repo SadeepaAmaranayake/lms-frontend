@@ -7,6 +7,8 @@ import StudentCourses from "./student/pages/StudentCourses";
 import StudentDashboard from "./student/pages/StudentDashboard";
 import StudentLogin from "./student/pages/StudentLogin";
 import StudentOtp from "./student/pages/StudentOtp";
+import StudentRegister from "./student/pages/StudentRegister";
+import StudentForgotPassword from "./student/pages/StudentForgotPassword";
 import StudentPapers from "./student/pages/StudentPapers";
 import StudentPayments from "./student/pages/StudentPayments";
 import StudentProfile from "./student/pages/StudentProfile";
@@ -61,6 +63,8 @@ export default function App() {
       <Route path="/student" element={<StudentHome />} />
       <Route path="/student/login" element={<StudentLogin />} />
       <Route path="/student/otp" element={<StudentOtp />} />
+      <Route path="/student/register" element={<StudentRegister />} />
+      <Route path="/student/forgot-password" element={<StudentForgotPassword />} />
 
       <Route element={<RequiredStudent />}>
         <Route path="/student" element={<StudentLayout />}>

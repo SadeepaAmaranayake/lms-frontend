@@ -10,13 +10,13 @@ export const studentNav = [
   { to: "/student/teacher", labelKey: "aboutTeacher", secondary: true },
 ];
 
-/** Five thumb-reachable mobile tabs; `icon` keys map to Lucide icons in StudentSidebar. */
+/** Five thumb-reachable mobile tabs; icons come from the label key in StudentSidebar. */
 export const studentBottomNav = [
-  { to: "/student/dashboard", labelKey: "dashboard", icon: "dashboard" },
-  { to: "/student/classes", labelKey: "classes", icon: "classes" },
-  { to: "/student/tutes", labelKey: "tutes", icon: "tutes" },
-  { to: "/student/courses", labelKey: "courses", icon: "courses" },
-  { to: "/student/payments", labelKey: "payments", icon: "payments" },
+  { to: "/student/dashboard", labelKey: "dashboard" },
+  { to: "/student/classes", labelKey: "classes" },
+  { to: "/student/tutes", labelKey: "tutes" },
+  { to: "/student/courses", labelKey: "courses" },
+  { to: "/student/payments", labelKey: "payments" },
 ];
 
 /** "05" for /student/courses and any nested route such as /student/courses/course-001. */

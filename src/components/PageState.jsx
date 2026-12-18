@@ -20,9 +20,9 @@ export default function PageState({ state = "success", onRetry, children }) {
 
   if (state === "loading") {
     return (
-      <div className="border-y border-border py-20">
-        <Meta className="inline-flex items-center gap-3 text-foreground">
-          <span className="size-1.5 animate-pulse bg-foreground" />
+      <div className="surface-card px-6 py-16 text-center">
+        <Meta className="inline-flex items-center gap-3 text-ink">
+          <span className="size-2 animate-pulse rounded-full bg-brand" />
           {t("loading")}…
         </Meta>
       </div>
@@ -32,13 +32,12 @@ export default function PageState({ state = "success", onRetry, children }) {
   const [titleKey, messageKey] = stateKeys[state] ?? stateKeys.error;
 
   return (
-    <div className="fade-rise border-y border-border py-20">
-      <Meta>{state.replace("-", " ")}</Meta>
-      <h2 className="display mt-6 text-3xl md:text-5xl">{t(titleKey)}</h2>
-      <p className="mt-4 max-w-md text-muted-foreground">{t(messageKey)}</p>
+    <div className="fade-rise surface-card px-6 py-14 text-center">
+      <h2 className="text-xl font-semibold tracking-tight text-ink">{t(titleKey)}</h2>
+      <p className="mx-auto mt-2 max-w-md text-sm text-stone">{t(messageKey)}</p>
 
       {(state === "error" || state === "offline") && onRetry && (
-        <button type="button" onClick={onRetry} className="btn mt-8">
+        <button type="button" onClick={onRetry} className="btn mt-6">
           {t("tryAgain")}
         </button>
       )}

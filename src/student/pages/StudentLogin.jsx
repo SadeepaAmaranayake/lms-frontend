@@ -1,115 +1,112 @@
+import { MessageCircle, Phone } from "lucide-react";
 import { useState } from "react";
-import { ArrowRight } from "lucide-react";
 import { Link, useNavigate } from "react-router";
-
-import StudioPlate from "../../components/StudioPlate";
-import { FadeRise, Meta, RevealText } from "../../components/editorial";
+import { FormAlert, IconInput, PasswordInput } from "../../components/AuthFields";
 import useLanguage from "../../i18n/useLanguage";
-import PublicTopBar from "../components/PublicTopBar";
-import { findStudentByPhone, normalizePhone } from "../data/studentMockData";
+import StudentAuthLayout from "../components/StudentAuthLayout";
+import { PROTOTYPE_STUDENT_PASSWORD, findStudentByIdentifier } from "../data/studentMockData";
 
 export default function StudentLogin() {
   const navigate = useNavigate();
   const { t } = useLanguage();
 
-  const [phone, setPhone] = useState("");
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState("");
 
   function handleSubmit(event) {
     event.preventDefault();
 
-    const cleanedPhone = normalizePhone(phone);
+    const nextErrors = {};
+    if (!identifier.trim()) nextErrors.identifier = t("identifierRequired");
+    if (!password) nextErrors.password = t("passwordRequired");
+    setFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
 
-    if (!/^07\d{8}$/.test(cleanedPhone)) {
-      setError(t("invalidPhone"));
+    // Prototype check: swaps to POST /api/auth/login in Backend Module 1.
+    const student = findStudentByIdentifier(identifier);
+    if (!student || password !== PROTOTYPE_STUDENT_PASSWORD) {
+      setError(t("invalidCredentials"));
       return;
     }
 
-    const student = findStudentByPhone(cleanedPhone);
+    sessionStorage.setItem("student-authenticated", "true");
+    sessionStorage.setItem("student-id", student.id);
+    sessionStorage.setItem("student-phone", student.phone);
+    sessionStorage.removeItem("pending-student-id");
+    navigate("/student/dashboard", { replace: true });
+  }
 
-    if (!student) {
-      setError(t("accountNotFound"));
-      return;
-    }
-
-    sessionStorage.setItem("student-phone", cleanedPhone);
-    sessionStorage.setItem("pending-student-id", student.id);
-    navigate("/student/otp");
+  function clearErrors(name) {
+    setError("");
+    setFieldErrors((current) => ({ ...current, [name]: undefined }));
   }
 
   return (
-    <main className="stage flex min-h-svh flex-col bg-paper">
-      <PublicTopBar />
+    <StudentAuthLayout>
+      <h1 className="text-2xl font-semibold tracking-tight text-brand sm:text-3xl">{t("welcomeBack")}</h1>
+      <p className="mt-2 text-sm text-stone">{t("signInSubtitle")}</p>
 
-      <div className="mx-auto grid w-full max-w-[1400px] flex-1 gap-10 px-5 py-10 sm:px-10 lg:grid-cols-12 lg:gap-6 lg:px-16 lg:py-16">
-        <FadeRise className="hidden lg:col-span-5 lg:block">
-          <StudioPlate index="01" caption={t("studentPortal")} className="aspect-[4/5]" />
-        </FadeRise>
+      {import.meta.env.DEV && (
+        <p className="mt-6 rounded-lg border border-dashed border-hairline-strong bg-paper px-3.5 py-2.5 text-xs text-stone">
+          {t("loginPasswordDevNotice")}
+        </p>
+      )}
 
-        <section className="flex flex-col gap-10 lg:col-span-6 lg:col-start-7 lg:justify-center">
-          <div>
-            <Meta>01 — {t("studentPortal")}</Meta>
-            <RevealText as="h1" className="display mt-6 text-[clamp(2.5rem,5vw,4.5rem)]">
-              {t("loginTitle")}
-            </RevealText>
-            <FadeRise delay={250}>
-              <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-stone">{t("loginDescription")}</p>
-            </FadeRise>
-          </div>
+      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
+        <IconInput
+          id="student-identifier"
+          label={t("identifierLabel")}
+          icon={Phone}
+          type="text"
+          inputMode="email"
+          autoComplete="username"
+          placeholder={t("identifierPlaceholder")}
+          value={identifier}
+          onChange={(event) => {
+            setIdentifier(event.target.value);
+            clearErrors("identifier");
+          }}
+          hint={t("identifierHelp")}
+          error={fieldErrors.identifier}
+        />
 
-          <FadeRise delay={350} className="border border-hairline border-t-2 border-t-brand bg-surface max-w-md p-6 sm:p-8">
-            {import.meta.env.DEV && (
-              <p className="mb-6 border border-dashed border-hairline px-3.5 py-2.5 text-xs text-stone">
-                {t("loginDevNotice")}
-              </p>
-            )}
-
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <label htmlFor="student-phone" className="block">
-                <span className="meta">{t("phoneNumber")}</span>
-                <input
-                  id="student-phone"
-                  type="tel"
-                  inputMode="tel"
-                  autoComplete="tel"
-                  required
-                  value={phone}
-                  placeholder="0771234567"
-                  className="field mt-2 min-h-12 text-xl tracking-tight tabular-nums"
-                  aria-invalid={Boolean(error)}
-                  aria-describedby={error ? "student-login-error" : undefined}
-                  onChange={(event) => {
-                    setPhone(event.target.value);
-                    setError("");
-                  }}
-                />
-              </label>
-
-              {error && (
-                <p
-                  id="student-login-error"
-                  role="alert"
-                  className="border-l-2 border-danger bg-danger-soft px-3.5 py-2.5 text-sm text-danger"
-                >
-                  {error}
-                </p>
-              )}
-
-              <button type="submit" className="btn w-full justify-between">
-                {t("continue")}
-                <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" />
-              </button>
-            </form>
-
+        <PasswordInput
+          id="student-password"
+          label={t("password")}
+          autoComplete="current-password"
+          value={password}
+          onChange={(event) => {
+            setPassword(event.target.value);
+            clearErrors("password");
+          }}
+          showLabel={t("showPassword")}
+          error={fieldErrors.password}
+          labelAside={
             <Link
-              to="/student"
-              className="meta mt-4 -ml-2 inline-flex min-h-11 items-center px-2 text-ink transition-colors duration-150 hover:text-brand"
+              to="/student/forgot-password"
+              className="-my-3 inline-flex min-h-11 items-center text-sm font-medium text-brand hover:underline"
             >
-              ← {t("meetTeacher")}
+              {t("forgotPassword")}
             </Link>
-          </FadeRise>
-        </section>
-      </div>
-    </main>
+          }
+        />
+
+        {error && <FormAlert id="student-login-error">{error}</FormAlert>}
+
+        <button type="submit" className="btn w-full">
+          {t("signIn")}
+        </button>
+        <Link to="/student/register" className="btn btn-ghost w-full">
+          {t("createAccount")}
+        </Link>
+      </form>
+
+      <p className="mt-6 flex items-start gap-2.5 rounded-lg border-l-2 border-[var(--brand-highlight)] bg-paper px-4 py-3 text-sm text-stone">
+        <MessageCircle size={17} strokeWidth={1.75} aria-hidden="true" className="mt-0.5 shrink-0 text-brand" />
+        {t("supportCallout")}
+      </p>
+    </StudentAuthLayout>
   );
 }

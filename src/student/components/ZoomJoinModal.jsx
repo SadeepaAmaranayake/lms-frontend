@@ -29,7 +29,7 @@ export default function ZoomJoinModal({ classItem, student, onClose }) {
       title={t("zoomModalTitle")}
       description={t("zoomModalDescription", { subject, teacher: shown.teacher })}
     >
-      <dl className="border border-hairline">
+      <dl className="overflow-hidden rounded-lg border border-hairline">
         {rows.map(([label, value]) => (
           <div key={label} className="grid grid-cols-[7rem_1fr] gap-3 border-b border-hairline px-4 py-2.5 last:border-b-0">
             <dt className="meta self-center">{label}</dt>
@@ -52,7 +52,7 @@ export default function ZoomJoinModal({ classItem, student, onClose }) {
       </p>
       <p className="mt-2 text-sm text-stone">{t("scheduledFor", { date: shown.date, time: shown.time })}</p>
 
-      <p className="mt-4 border border-info-border bg-info-soft px-4 py-3 text-xs leading-relaxed text-info">
+      <p className="mt-4 rounded-lg border border-info-border bg-info-soft px-4 py-3 text-xs leading-relaxed text-info">
         {t("zoomReadiness")}
       </p>
 

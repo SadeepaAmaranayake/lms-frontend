@@ -7,7 +7,7 @@ export default function LockedContent({ reason, showPaymentLink = true }) {
   const { t } = useLanguage();
 
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border border-warning-border bg-warning-soft px-3.5 py-2.5 text-xs text-warning">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-warning-border bg-warning-soft px-3.5 py-2.5 text-xs text-warning">
       <Lock size={14} strokeWidth={1.75} aria-hidden="true" className="shrink-0" />
       <p className="min-w-0 flex-1">
         <span className="sr-only">{t("contentLocked")}: </span>

@@ -1,19 +1,14 @@
 import { Plus } from "lucide-react";
-import { useLocation } from "react-router";
-import { adminIndex } from "../data/adminNav";
-import { YEAR, pad } from "@/lib/format";
 import WorkspaceHeader from "./WorkspaceHeader";
 
-export default function PageHeader({ index, eyebrow, title, description, action, onAction, meta }) {
-  const { pathname } = useLocation();
+export default function PageHeader({ eyebrow, title, description, action, onAction, meta }) {
 
   return (
     <WorkspaceHeader
-      index={index ?? adminIndex(pathname)}
       eyebrow={eyebrow}
       title={title}
       description={description}
-      meta={meta ?? `${pad(new Date().getMonth() + 1)} / ${YEAR}`}
+      meta={meta}
       action={
         action && (
           <button type="button" onClick={onAction} className="btn">

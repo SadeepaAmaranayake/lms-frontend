@@ -21,24 +21,24 @@ export default function Drawer({ open, title, description, eyebrow, onClose, chi
       }}
     >
       <Dialog.Portal>
-        <Dialog.Backdrop className="drawer-backdrop fixed inset-0 z-[60] bg-ink/40" />
+        <Dialog.Backdrop className="drawer-backdrop fixed inset-0 z-[60] bg-ink/30" />
         <Dialog.Popup
           aria-modal="true"
-          className={`drawer-panel fixed inset-y-0 right-0 z-[60] flex w-full flex-col border-l border-ink bg-surface outline-none ${
+          className={`drawer-panel fixed inset-y-0 right-0 z-[60] flex w-full flex-col border-l border-hairline bg-surface shadow-[var(--shadow-overlay)] outline-none ${
             WIDTHS[width] ?? WIDTHS.md
           }`}
         >
           <header className="flex shrink-0 items-start justify-between gap-4 border-b border-hairline py-4 pr-3 pl-5 sm:pl-6">
             <div className="min-w-0 pt-1">
               {eyebrow && <Meta className="mb-2">{eyebrow}</Meta>}
-              <Dialog.Title className="display-app text-2xl">{title}</Dialog.Title>
+              <Dialog.Title className="text-xl font-semibold tracking-tight text-ink sm:text-2xl">{title}</Dialog.Title>
               {description && (
                 <Dialog.Description className="mt-2 text-sm text-stone">{description}</Dialog.Description>
               )}
             </div>
             <Dialog.Close
               aria-label="Close panel"
-              className="grid min-h-11 min-w-11 shrink-0 place-items-center text-ink transition-colors duration-150 hover:bg-surface-subtle"
+              className="grid min-h-11 min-w-11 shrink-0 place-items-center rounded-lg text-stone transition-colors duration-150 hover:bg-surface-subtle hover:text-ink"
             >
               <X size={18} strokeWidth={1.5} aria-hidden="true" />
             </Dialog.Close>

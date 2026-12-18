@@ -121,7 +121,7 @@ export function PageIntro({ index, eyebrow, title, description, aside, action })
  * Editorial section: hairline rule, label column (3/12) and content (9/12).
  * tone="obsidian" inverts it into a full-bleed dark gallery band.
  */
-export function Section({ index, label, note, children, className, contentClassName, tone }) {
+export function Section({ label, note, children, className, contentClassName, tone }) {
   const obsidian = tone === "obsidian";
 
   return (
@@ -130,15 +130,12 @@ export function Section({ index, label, note, children, className, contentClassN
         "rhythm-y grid gap-10 md:grid-cols-12 md:gap-6",
         obsidian
           ? "obsidian bleed"
-          : "border-t border-border",
+          : "border-t border-hairline",
         className,
       )}
     >
       <div className="md:col-span-3">
-        <Meta className="text-foreground">
-          {index ? `${index} / ` : ""}
-          {label}
-        </Meta>
+        <p className="text-sm font-semibold text-ink">{label}</p>
         {note && <Meta className="mt-2 normal-case tracking-normal">{note}</Meta>}
       </div>
       <div className={cn("min-w-0 md:col-span-9", contentClassName)}>{children}</div>
@@ -149,9 +146,9 @@ export function Section({ index, label, note, children, className, contentClassN
 /** Large figure for statistics: charcoal rule above, mono label, display number. */
 export function Figure({ label, value, note, delay = 0 }) {
   return (
-    <FadeRise delay={delay} className="border-t border-foreground pt-4">
+    <FadeRise delay={delay} className="surface-card p-5 sm:p-6">
       <Meta>{label}</Meta>
-      <p className="display mt-6 text-6xl tabular-nums md:text-7xl">{value}</p>
+      <p className="display mt-4 text-4xl tabular-nums md:text-5xl">{value}</p>
       {note && <p className="mt-4 text-sm text-muted-foreground">{note}</p>}
     </FadeRise>
   );
@@ -162,15 +159,15 @@ const TAG_TONES = {
   warning: { tag: "border-warning-border bg-warning-soft text-warning", marker: "bg-warning-dot" },
   danger: { tag: "border-danger-border bg-danger-soft text-danger", marker: "bg-danger-dot" },
   info: { tag: "border-info-border bg-info-soft text-info", marker: "bg-info-dot" },
-  ink: { tag: "border-ink bg-surface-subtle text-ink", marker: "bg-ink" },
-  neutral: { tag: "border-hairline bg-transparent text-stone", marker: "border border-stone bg-transparent" },
+  ink: { tag: "border-hairline-strong bg-surface-subtle text-ink", marker: "bg-ink" },
+  neutral: { tag: "border-hairline bg-surface-subtle text-stone", marker: "bg-stone" },
 };
 
 /* Backwards-compatible aliases. */
 const TONE_ALIASES = { alert: "danger", brand: "info", hollow: "neutral" };
 
 /**
- * Semantic status tag: 1px border, soft tint, 6px square marker, mono caps.
+ * Semantic status pill: soft tint, 1px border, round 6px dot, sentence case.
  * tone: success | warning | danger (alert) | info (brand) | ink | neutral (hollow)
  */
 export function Tag({ children, tone = "neutral", className }) {
@@ -179,12 +176,12 @@ export function Tag({ children, tone = "neutral", className }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-2 border px-2 py-1 font-mono text-[11px] uppercase tracking-[0.06em] whitespace-nowrap",
+        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap",
         styles.tag,
         className,
       )}
     >
-      <span aria-hidden="true" className={cn("size-1.5 shrink-0", styles.marker)} />
+      <span aria-hidden="true" className={cn("size-1.5 shrink-0 rounded-full", styles.marker)} />
       {children}
     </span>
   );

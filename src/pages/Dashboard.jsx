@@ -16,12 +16,12 @@ function findNextClass(today = new Date()) {
 
 function Kpi({ label, value, note, dot }) {
   return (
-    <div className="bg-surface p-5 sm:p-6">
+    <div className="surface-card p-5 sm:p-6">
       <div className="flex items-center gap-2">
-        {dot && <span aria-hidden="true" className={`size-1.5 ${dot}`} />}
+        {dot && <span aria-hidden="true" className={`size-2 rounded-full ${dot}`} />}
         <Meta>{label}</Meta>
       </div>
-      <p className="mt-4 text-4xl leading-none font-medium tracking-tight text-ink tabular-nums">{value}</p>
+      <p className="mt-3 text-3xl leading-none font-semibold tracking-tight text-ink tabular-nums">{value}</p>
       <p className="mt-2 text-sm text-stone tabular-nums">{note}</p>
     </div>
   );
@@ -30,11 +30,11 @@ function Kpi({ label, value, note, dot }) {
 function Panel({ title, linkTo, linkLabel, children, className = "" }) {
   return (
     <section className={`surface-card flex flex-col ${className}`}>
-      <div className="flex items-center justify-between gap-4 border-b border-hairline py-1 pr-2 pl-5">
-        <h2 className="meta text-ink">{title}</h2>
+      <div className="flex items-center justify-between gap-4 border-b border-hairline py-2 pr-2 pl-5">
+        <h2 className="text-sm font-semibold text-ink">{title}</h2>
         <Link
           to={linkTo}
-          className="meta inline-flex min-h-10 shrink-0 items-center px-3 whitespace-nowrap text-brand transition-colors duration-150 hover:bg-brand-soft"
+          className="inline-flex min-h-10 shrink-0 items-center rounded-lg px-3 text-sm font-medium whitespace-nowrap text-brand transition-colors duration-150 hover:bg-brand-soft"
         >
           {linkLabel} →
         </Link>
@@ -59,7 +59,6 @@ export default function Dashboard() {
   return (
     <div>
       <WorkspaceHeader
-        index="01"
         eyebrow="Overview"
         title="Workspace overview"
         description="Live snapshot of enrollments, monthly collections, and upcoming sessions."
@@ -70,10 +69,10 @@ export default function Dashboard() {
         }
       />
 
-      {/* 1px hairline bento: gap-px over a hairline ground draws exact internal rules. */}
+      {/* Floating KPI cards on the mist canvas. */}
       <section
         aria-label="Key figures"
-        className="mt-6 grid grid-cols-1 gap-px border border-hairline bg-hairline sm:grid-cols-2 xl:grid-cols-4"
+        className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
       >
         <Kpi label="Total students" value={totalStudents} note={`Across ${grades.length} grades`} />
         <Kpi
@@ -148,7 +147,7 @@ export default function Dashboard() {
         </Panel>
       </div>
 
-      <section aria-labelledby="next-class-title" className="obsidian mt-6 border border-hairline p-6 sm:p-8">
+      <section aria-labelledby="next-class-title" className="mt-6 rounded-xl border border-brand-border bg-brand-soft p-6 sm:p-8">
         {next ? (
           <div className="grid gap-8 md:grid-cols-12 md:items-end">
             <div className="md:col-span-7">
@@ -158,7 +157,7 @@ export default function Dashboard() {
               </h2>
               <p className="mt-1.5 text-sm text-stone">{next.topic}</p>
               <div className="mt-6 flex flex-wrap gap-2">
-                <Link to="/timetable" className="btn btn-ink">
+                <Link to="/timetable" className="btn">
                   Open timetable →
                 </Link>
                 <Link to="/zoom-links" className="btn btn-ghost">
@@ -172,9 +171,9 @@ export default function Dashboard() {
                 ["Time", next.time],
                 ["Enrolled", nextGrade ? `${nextGrade.students} students` : "—"],
               ].map(([term, value]) => (
-                <div key={term} className="flex items-baseline justify-between gap-4 border-b border-hairline py-2.5">
+                <div key={term} className="flex items-baseline justify-between gap-4 border-b border-brand-border py-2.5 last:border-b-0">
                   <dt className="meta">{term}</dt>
-                  <dd className="meta text-ink tabular-nums">{value}</dd>
+                  <dd className="text-sm font-medium text-ink tabular-nums">{value}</dd>
                 </div>
               ))}
             </dl>
@@ -185,7 +184,7 @@ export default function Dashboard() {
             <h2 id="next-class-title" className="display-app mt-3 text-ink">
               No classes scheduled
             </h2>
-            <Link to="/timetable" className="btn btn-ink mt-6">
+            <Link to="/timetable" className="btn mt-6">
               Add a class →
             </Link>
           </>

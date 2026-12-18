@@ -20,8 +20,7 @@ export default function DataTable({ columns, rows, onEdit, onDelete, emptyTitle,
   if (rows.length === 0) {
     return (
       <div className="surface-card px-6 py-14 text-center">
-        <p className="meta">No results</p>
-        <p className="mt-3 text-lg font-medium tracking-tight text-ink">{emptyTitle}</p>
+        <p className="text-lg font-semibold tracking-tight text-ink">{emptyTitle}</p>
         <p className="mt-1.5 text-sm text-stone">Adjust the search or filters, or add a new record.</p>
       </div>
     );
@@ -41,13 +40,13 @@ export default function DataTable({ columns, rows, onEdit, onDelete, emptyTitle,
                 <th
                   key={column.key}
                   scope="col"
-                  className="px-4 font-normal"
+                  className="px-4 font-medium"
                   aria-sort={isActive ? (sortConfig.direction === "asc" ? "ascending" : "descending") : undefined}
                 >
                   <button
                     type="button"
                     onClick={() => onSort(column.key)}
-                    className={`group meta inline-flex min-h-10 items-center gap-1.5 transition-colors duration-150 hover:text-ink ${
+                    className={`group inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold text-stone transition-colors duration-150 hover:text-ink ${
                       isActive ? "text-brand" : ""
                     }`}
                   >
@@ -58,7 +57,7 @@ export default function DataTable({ columns, rows, onEdit, onDelete, emptyTitle,
               );
             })}
             {showActions && (
-              <th scope="col" className="meta px-4 text-right font-normal">
+              <th scope="col" className="px-4 text-right text-xs font-semibold text-stone">
                 Actions
               </th>
             )}
@@ -74,7 +73,7 @@ export default function DataTable({ columns, rows, onEdit, onDelete, emptyTitle,
               {columns.map((column, columnIndex) => (
                 <td
                   key={column.key}
-                  className={`px-4 py-2.5 text-sm tabular-nums ${
+                  className={`px-4 py-3 text-sm tabular-nums ${
                     columnIndex === 0 ? "font-medium text-ink" : "text-stone"
                   }`}
                 >
@@ -90,13 +89,13 @@ export default function DataTable({ columns, rows, onEdit, onDelete, emptyTitle,
 
               {showActions && (
                 <td className="px-2 py-1 text-right">
-                  <div className="flex justify-end">
+                  <div className="flex justify-end gap-1">
                     {onEdit && (
                       <button
                         type="button"
                         onClick={() => onEdit(row)}
                         aria-label={`Edit ${row.name ?? row.title ?? row.student ?? row.topic ?? "record"}`}
-                        className="meta min-h-11 px-3 text-ink transition-colors duration-150 hover:bg-surface-subtle"
+                        className="min-h-11 rounded-lg px-3 text-sm font-medium text-ink transition-colors duration-150 hover:bg-surface-subtle"
                       >
                         Edit
                       </button>
@@ -106,7 +105,7 @@ export default function DataTable({ columns, rows, onEdit, onDelete, emptyTitle,
                         type="button"
                         onClick={() => onDelete(row)}
                         aria-label={`Delete ${row.name ?? row.title ?? row.student ?? row.topic ?? "record"}`}
-                        className="meta min-h-11 px-3 text-danger transition-colors duration-150 hover:bg-danger-soft"
+                        className="min-h-11 rounded-lg px-3 text-sm font-medium text-danger transition-colors duration-150 hover:bg-danger-soft"
                       >
                         Delete
                       </button>

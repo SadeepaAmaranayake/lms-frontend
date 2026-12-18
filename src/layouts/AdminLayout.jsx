@@ -24,20 +24,20 @@ export default function AdminLayout() {
       <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
       <div className="md:pl-64">
         <header className="sticky top-0 z-20 border-b border-hairline bg-surface">
-          <div className="flex h-14 items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
+          <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
             <div className="flex min-w-0 items-center gap-2">
               <button
                 type="button"
                 aria-label="Open navigation"
                 onClick={() => setMenuOpen(true)}
-                className="-ml-2 grid min-h-11 min-w-11 place-items-center px-3 text-ink transition-colors duration-150 hover:bg-surface-subtle md:hidden"
+                className="-ml-2 grid min-h-11 min-w-11 place-items-center rounded-lg px-3 text-ink transition-colors duration-150 hover:bg-surface-subtle md:hidden"
               >
                 <Menu size={18} strokeWidth={1.5} aria-hidden="true" />
               </button>
               <nav aria-label="Breadcrumb" className="meta flex min-w-0 items-center gap-2">
                 <span className="hidden sm:inline">Teacher Workspace</span>
-                <span aria-hidden="true" className="hidden sm:inline">/</span>
-                <span aria-current="page" className="truncate text-ink">
+                <span aria-hidden="true" className="hidden text-hairline-strong sm:inline">/</span>
+                <span aria-current="page" className="truncate font-semibold text-ink">
                   {activeNavLabel}
                 </span>
               </nav>
@@ -47,11 +47,11 @@ export default function AdminLayout() {
               <button
                 type="button"
                 onClick={() => setPaletteOpen(true)}
-                className="hidden min-h-9 items-center gap-3 border border-hairline bg-paper px-3 text-xs text-stone transition-colors duration-150 hover:border-ink hover:text-ink sm:inline-flex"
+                className="hidden min-h-10 min-w-64 items-center gap-2.5 rounded-lg border border-hairline bg-paper px-3 text-sm text-stone transition-colors duration-150 hover:border-hairline-strong hover:text-ink sm:inline-flex"
               >
                 <Search size={14} strokeWidth={1.5} aria-hidden="true" />
                 Search workspace…
-                <kbd className="border border-hairline bg-surface px-1.5 py-0.5 font-mono text-[10px] text-stone">
+                <kbd className="ml-auto rounded-md border border-hairline bg-surface px-1.5 py-0.5 font-mono text-[10px] text-stone">
                   {SHORTCUT_LABEL}
                 </kbd>
               </button>
@@ -59,14 +59,14 @@ export default function AdminLayout() {
                 type="button"
                 aria-label="Search workspace"
                 onClick={() => setPaletteOpen(true)}
-                className="grid min-h-11 min-w-11 place-items-center text-ink transition-colors duration-150 hover:bg-surface-subtle sm:hidden"
+                className="grid min-h-11 min-w-11 place-items-center rounded-lg text-ink transition-colors duration-150 hover:bg-surface-subtle sm:hidden"
               >
                 <Search size={18} strokeWidth={1.5} aria-hidden="true" />
               </button>
               <button
                 type="button"
                 onClick={logout}
-                className="meta min-h-11 px-2 text-ink transition-colors duration-150 hover:text-danger"
+                className="min-h-11 rounded-lg px-3 text-sm font-medium text-ink transition-colors duration-150 hover:bg-danger-soft hover:text-danger"
               >
                 Log out
               </button>

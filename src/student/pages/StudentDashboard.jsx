@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, ClipboardList, FileText, GraduationCap, SquarePlay, UserRound, Wallet } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import DevStateControls from "../../components/DevStateControls";
@@ -10,22 +10,21 @@ import PaymentStatus from "../components/PaymentStatus";
 import StudentPageHeader from "../components/StudentPageHeader";
 import ZoomJoinModal from "../components/ZoomJoinModal";
 import { getStudentById, studentClasses, studentCourses } from "../data/studentMockData";
-import { studentIndex } from "../data/studentNav";
 import { subjectLabel } from "../lib/catalog";
 
 /* Quick links keep Papers, Profile and About Teacher one tap away on phones. */
 const QUICK_LINKS = [
-  { to: "/student/courses", labelKey: "courses" },
-  { to: "/student/tutes", labelKey: "tutes" },
-  { to: "/student/papers", labelKey: "papers" },
-  { to: "/student/payments", labelKey: "payments" },
-  { to: "/student/profile", labelKey: "profile" },
-  { to: "/student/teacher", labelKey: "aboutTeacher" },
+  { to: "/student/courses", labelKey: "courses", icon: SquarePlay },
+  { to: "/student/tutes", labelKey: "tutes", icon: FileText },
+  { to: "/student/papers", labelKey: "papers", icon: ClipboardList },
+  { to: "/student/payments", labelKey: "payments", icon: Wallet },
+  { to: "/student/profile", labelKey: "profile", icon: UserRound },
+  { to: "/student/teacher", labelKey: "aboutTeacher", icon: GraduationCap },
 ];
 
 function Kpi({ label, children, note }) {
   return (
-    <div className="bg-surface p-5 sm:p-6">
+    <div className="surface-card p-5 sm:p-6">
       <Meta>{label}</Meta>
       <div className="mt-4">{children}</div>
       {note && <p className="mt-2 text-sm text-stone">{note}</p>}
@@ -57,7 +56,7 @@ export default function StudentDashboard() {
         {student.paymentStatus !== "paid" && (
           <div
             role="status"
-            className="mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border border-danger-border border-l-2 border-l-danger bg-danger-soft py-1 pr-1 pl-4 text-sm text-danger"
+            className="mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-lg border border-danger-border bg-danger-soft py-1 pr-1 pl-4 text-sm text-danger"
           >
             <p className="py-2">{t("unpaidWarning")}</p>
             <Link
@@ -69,10 +68,10 @@ export default function StudentDashboard() {
           </div>
         )}
 
-        {/* 1px hairline bento: gap-px over a hairline ground draws the internal rules. */}
+        {/* Floating KPI cards on the mist canvas. */}
         <section
           aria-label={t("dashboard")}
-          className="grid grid-cols-1 gap-px border border-hairline bg-hairline md:grid-cols-3"
+          className="grid grid-cols-1 gap-4 md:grid-cols-3"
         >
           <Kpi
             label={t("nextClass")}
@@ -95,7 +94,7 @@ export default function StudentDashboard() {
             <PaymentStatus status={student.paymentStatus} />
           </Kpi>
           <Kpi label={t("purchasedCourses")} note={t("ofCourses", { total: studentCourses.length })}>
-            <p className="text-4xl leading-none font-medium tracking-tight text-ink tabular-nums">
+            <p className="text-3xl leading-none font-semibold tracking-tight text-ink tabular-nums">
               {String(student.purchasedCourseIds.length).padStart(2, "0")}
             </p>
           </Kpi>
@@ -103,7 +102,7 @@ export default function StudentDashboard() {
 
         <div className="mt-6 grid gap-6 lg:grid-cols-12">
           <section className="lg:col-span-7">
-            <h2 className="meta mb-3 text-ink">{t("upcomingClass")}</h2>
+            <h2 className="mb-3 text-base font-semibold text-ink">{t("upcomingClass")}</h2>
             {nextClass ? (
               <ClassCard classItem={nextClass} onJoin={setJoining} />
             ) : (
@@ -115,7 +114,7 @@ export default function StudentDashboard() {
           </section>
 
           <section className="lg:col-span-5">
-            <h2 className="meta mb-3 text-ink">{t("quickAccess")}</h2>
+            <h2 className="mb-3 text-base font-semibold text-ink">{t("quickAccess")}</h2>
             <ul className="surface-card">
               {QUICK_LINKS.map((item) => (
                 <li key={item.to} className="border-b border-hairline last:border-b-0">
@@ -123,7 +122,7 @@ export default function StudentDashboard() {
                     to={item.to}
                     className="group flex min-h-12 items-center gap-4 px-5 text-sm text-ink transition-colors duration-150 hover:bg-surface-subtle"
                   >
-                    <span className="w-5 font-mono text-[11px] text-stone tabular-nums">{studentIndex(item.to)}</span>
+                    <item.icon size={18} strokeWidth={1.75} aria-hidden="true" className="shrink-0 text-stone group-hover:text-brand" />
                     <span className="flex-1 font-medium">{t(item.labelKey)}</span>
                     <ArrowUpRight
                       size={14}

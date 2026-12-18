@@ -5,12 +5,12 @@ function Chevron() {
     <svg
       aria-hidden="true"
       viewBox="0 0 12 12"
-      className="pointer-events-none absolute top-1/2 right-3.5 size-3 -translate-y-1/2 text-ink"
+      className="pointer-events-none absolute top-1/2 right-3.5 size-3 -translate-y-1/2 text-stone"
       fill="none"
       stroke="currentColor"
       strokeWidth="1.25"
     >
-      <path d="M2 4.25 6 8.25l4-4" strokeLinecap="square" />
+      <path d="M2 4.25 6 8.25l4-4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -34,7 +34,7 @@ export default function TableControls({
   return (
     <div className="surface-card flex flex-col gap-3 p-4 md:flex-row md:items-end">
       <div className="min-w-0 flex-1">
-        <label htmlFor="table-search" className="meta block">
+        <label htmlFor="table-search" className="block text-sm font-medium text-ink">
           Search
         </label>
         <div className="relative mt-1.5">
@@ -57,7 +57,7 @@ export default function TableControls({
 
       {filters.map((filter) => (
         <div key={filter.key} className="md:w-56">
-          <label htmlFor={`filter-${filter.key}`} className="meta block">
+          <label htmlFor={`filter-${filter.key}`} className="block text-sm font-medium text-ink">
             {filter.label}
           </label>
           <div className="relative mt-1.5">
@@ -83,7 +83,7 @@ export default function TableControls({
         <button
           type="button"
           onClick={clearAll}
-          className="meta min-h-11 shrink-0 self-start px-3 text-brand transition-colors duration-150 hover:bg-brand-soft md:self-auto"
+          className="min-h-11 shrink-0 self-start rounded-lg px-3 text-sm font-medium text-brand transition-colors duration-150 hover:bg-brand-soft md:self-auto"
         >
           Clear filters
         </button>

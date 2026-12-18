@@ -60,13 +60,12 @@ export default function StudentTutes() {
       <div className="mt-6">
         <PageState state={visibleState} onRetry={handleRetry}>
           <ul className="surface-card">
-            {filteredRecords.map((record, index) => (
+            {filteredRecords.map((record) => (
               <MaterialCard
                 key={record.id}
                 material={record}
                 paymentStatus={student.paymentStatus}
                 type="Tute"
-                index={index}
                 onOpen={setPreviewing}
               />
             ))}

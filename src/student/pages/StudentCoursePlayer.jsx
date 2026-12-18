@@ -106,7 +106,7 @@ function CoursePaywall({ course }) {
         <div className="p-5">
           <LockedContent reason={t("courseLocked")} showPaymentLink={false} />
         </div>
-        <dl className="grid grid-cols-3 gap-px border-y border-hairline bg-hairline">
+        <dl className="grid grid-cols-3 divide-x divide-hairline border-y border-hairline">
           {facts.map(([label, value]) => (
             <div key={label} className="bg-surface px-5 py-4">
               <dt className="meta">{label}</dt>
@@ -235,7 +235,7 @@ function CourseTheater({ course, student }) {
               aria-valuemin={0}
               aria-valuemax={lessons.length}
               aria-valuenow={completedCount}
-              className="mt-2 h-1 overflow-hidden bg-hairline"
+              className="mt-2 h-1.5 overflow-hidden rounded-full bg-hairline"
             >
               <div
                 className="h-full origin-left bg-brand transition-transform duration-200 ease-inertia"
@@ -251,7 +251,7 @@ function CourseTheater({ course, student }) {
           {/* Obsidian theater stage: mock clock only, zero video network requests. */}
           <section
             aria-label={t("videoStageLabel")}
-            className="obsidian relative flex aspect-video flex-col justify-between overflow-hidden border border-hairline bg-paper p-5 text-ink select-none sm:p-6"
+            className="obsidian relative flex aspect-video flex-col justify-between overflow-hidden rounded-t-xl border border-hairline bg-paper p-5 text-ink select-none sm:p-6"
           >
             <div className="flex items-center justify-between gap-4">
               <Meta className="truncate text-ink">
@@ -265,7 +265,7 @@ function CourseTheater({ course, student }) {
                 type="button"
                 onClick={togglePlayback}
                 aria-pressed={isPlaying}
-                className="inline-flex min-h-14 items-center gap-3 border border-ink bg-surface px-6 text-sm font-medium text-ink transition-colors duration-150 hover:bg-surface-subtle"
+                className="inline-flex min-h-14 items-center gap-3 rounded-full border border-hairline-strong bg-surface px-7 text-sm font-medium text-ink transition-colors duration-150 hover:bg-surface-subtle"
               >
                 {isPlaying ? (
                   <Pause size={18} strokeWidth={1.5} aria-hidden="true" />
@@ -299,7 +299,7 @@ function CourseTheater({ course, student }) {
             </p>
           </section>
 
-          <div className="surface-card flex flex-wrap items-center justify-between gap-4 border-t-0 p-4 sm:p-5">
+          <div className="surface-card flex flex-wrap items-center justify-between gap-4 rounded-t-none border-t-0 p-4 sm:p-5">
             <div className="min-w-0 flex-1 basis-64">
               <h2 className="text-lg font-medium tracking-tight text-ink">{activeLesson.title}</h2>
               <p className="mt-1 text-sm text-stone">{activeLesson.summary}</p>
@@ -359,13 +359,12 @@ function CourseTheater({ course, student }) {
               <div id="course-panel-materials" role="tabpanel" aria-labelledby="course-tab-materials">
                 {attachedTutes.length > 0 ? (
                   <ul>
-                    {attachedTutes.map((tute, index) => (
+                    {attachedTutes.map((tute) => (
                       <MaterialCard
                         key={tute.id}
                         material={tute}
                         paymentStatus={student.paymentStatus}
                         type="Tute"
-                        index={index}
                         onOpen={setPreviewing}
                       />
                     ))}

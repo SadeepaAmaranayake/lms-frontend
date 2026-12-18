@@ -1,71 +1,72 @@
 import { useState } from "react";
-import { ArrowRight } from "lucide-react";
-import { Navigate, useNavigate } from "react-router";
-import { FadeRise, Meta, RevealText } from "../../components/editorial";
+import { Link, Navigate, useLocation, useNavigate } from "react-router";
+import { FormAlert, FormSuccess, PasswordInput } from "../../components/AuthFields";
 import useLanguage from "../../i18n/useLanguage";
-import PublicTopBar from "../components/PublicTopBar";
-import { getStudentById } from "../data/studentMockData";
+import StudentAuthLayout from "../components/StudentAuthLayout";
 
 const DEVELOPMENT_OTP = "123456";
+const MODES = ["register", "reset"];
 
+/**
+ * Phone verification for registration and password reset.
+ * Steps: code → (reset only) new password → done.
+ */
 export default function StudentOtp() {
   const navigate = useNavigate();
   const { t } = useLanguage();
-  const phone = sessionStorage.getItem("student-phone");
-  const pendingStudentId = sessionStorage.getItem("pending-student-id");
-  const student = getStudentById(pendingStudentId);
+  const { state } = useLocation();
+  const mode = state?.mode;
+  const phone = state?.phone;
 
+  const [step, setStep] = useState("code");
   const [otp, setOtp] = useState("");
   const [error, setError] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [passwordErrors, setPasswordErrors] = useState({});
 
-  if (!phone || !student) {
+  if (!MODES.includes(mode) || typeof phone !== "string") {
     return <Navigate to="/student/login" replace />;
   }
 
-  function handleSubmit(event) {
+  function handleVerify(event) {
     event.preventDefault();
-
     if (otp !== DEVELOPMENT_OTP) {
       setError(t("incorrectCode"));
       return;
     }
-
-    sessionStorage.setItem("student-authenticated", "true");
-    sessionStorage.setItem("student-id", student.id);
-    sessionStorage.removeItem("pending-student-id");
-    navigate("/student/dashboard", { replace: true });
+    setStep(mode === "reset" ? "password" : "done");
   }
 
+  function handleNewPassword(event) {
+    event.preventDefault();
+    const nextErrors = {};
+    if (password.length < 8) nextErrors.password = t("passwordTooShort");
+    if (confirm !== password) nextErrors.confirm = t("passwordsDoNotMatch");
+    setPasswordErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
+    // Prototype: the new password is discarded until the backend stores it.
+    setStep("done");
+  }
+
+  const backTo = mode === "register" ? "/student/register" : "/student/forgot-password";
+
   return (
-    <main className="stage flex min-h-svh flex-col bg-paper">
-      <PublicTopBar />
+    <StudentAuthLayout backTo={backTo} backLabelKey="changePhone">
+      {step === "code" && (
+        <>
+          <h1 className="text-2xl font-semibold tracking-tight text-brand sm:text-3xl">{t("otpTitle")}</h1>
+          <p className="mt-2 text-sm text-stone">{t("otpSentTo", { phone })}</p>
 
-      <div className="mx-auto grid w-full max-w-[1400px] flex-1 gap-10 px-5 py-10 sm:px-10 lg:grid-cols-12 lg:gap-6 lg:px-16 lg:py-16">
-        <section className="lg:col-span-6">
-          <Meta>02 — {t("studentPortal")}</Meta>
-          <RevealText as="h1" className="display mt-6 text-[clamp(2.5rem,5vw,4.5rem)]">
-            {t("otpTitle")}
-          </RevealText>
-          <FadeRise delay={250}>
-            <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-stone">{t("otpDescription", { phone })}</p>
-          </FadeRise>
-        </section>
-
-        <FadeRise
-          delay={350}
-          as="section"
-          className="border border-hairline border-t-2 border-t-brand bg-surface h-fit max-w-md p-6 sm:p-8 lg:col-span-5 lg:col-start-8 lg:self-center"
-        >
-          {/* Development only: Vite strips this block from production builds. */}
           {import.meta.env.DEV && (
-            <p className="mb-6 border border-dashed border-hairline px-3.5 py-2.5 text-xs text-stone">
+            <p className="mt-6 rounded-lg border border-dashed border-hairline-strong bg-paper px-3.5 py-2.5 text-xs text-stone">
               {t("otpDevNotice")}
             </p>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleVerify} noValidate className="mt-6 space-y-5">
             <label htmlFor="otp" className="block">
-              <span className="meta">{t("otpCode")}</span>
+              <span className="text-sm font-medium text-ink">{t("otpCode")}</span>
               <input
                 id="otp"
                 type="text"
@@ -80,38 +81,81 @@ export default function StudentOtp() {
                 placeholder="000000"
                 aria-invalid={Boolean(error)}
                 aria-describedby={error ? "otp-error" : undefined}
-                className="field mt-2 min-h-14 text-center font-mono text-2xl tracking-[0.4em] tabular-nums sm:text-3xl"
+                className="field mt-1.5 min-h-14 text-center font-mono text-2xl tracking-[0.4em] tabular-nums sm:text-3xl"
               />
             </label>
 
-            {error && (
-              <p
-                id="otp-error"
-                role="alert"
-                className="border-l-2 border-danger bg-danger-soft px-3.5 py-2.5 text-sm text-danger"
-              >
-                {error}
-              </p>
-            )}
+            {error && <FormAlert id="otp-error">{error}</FormAlert>}
 
-            <button type="submit" className="btn w-full justify-between">
+            <button type="submit" className="btn w-full">
               {t("verify")}
-              <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" />
             </button>
           </form>
 
-          <div className="mt-4 flex flex-col items-start border-t border-hairline pt-2">
+          <div className="mt-4 flex flex-col items-start">
             <button
               type="button"
-              onClick={() => navigate("/student/login")}
-              className="meta -ml-2 inline-flex min-h-11 items-center px-2 text-ink transition-colors duration-150 hover:text-brand"
+              onClick={() => navigate(backTo)}
+              className="-ml-2 inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-medium text-brand hover:underline"
             >
               ← {t("changePhone")}
             </button>
-            <p className="meta">{t("resendUnavailable")}</p>
+            <p className="text-xs text-stone">{t("resendUnavailable")}</p>
           </div>
-        </FadeRise>
-      </div>
-    </main>
+        </>
+      )}
+
+      {step === "password" && (
+        <>
+          <h1 className="text-2xl font-semibold tracking-tight text-brand sm:text-3xl">{t("setNewPasswordTitle")}</h1>
+          <p className="mt-2 text-sm text-stone">{t("setNewPasswordSubtitle")}</p>
+
+          <form onSubmit={handleNewPassword} noValidate className="mt-6 space-y-5">
+            <PasswordInput
+              id="new-password"
+              label={t("newPassword")}
+              autoComplete="new-password"
+              value={password}
+              onChange={(event) => {
+                setPassword(event.target.value);
+                setPasswordErrors((current) => ({ ...current, password: undefined }));
+              }}
+              showLabel={t("showPassword")}
+              hint={t("passwordHint")}
+              error={passwordErrors.password}
+            />
+            <PasswordInput
+              id="confirm-new-password"
+              label={t("confirmPassword")}
+              autoComplete="new-password"
+              value={confirm}
+              onChange={(event) => {
+                setConfirm(event.target.value);
+                setPasswordErrors((current) => ({ ...current, confirm: undefined }));
+              }}
+              showLabel={t("showPassword")}
+              error={passwordErrors.confirm}
+            />
+            <button type="submit" className="btn w-full">
+              {t("savePassword")}
+            </button>
+          </form>
+        </>
+      )}
+
+      {step === "done" && (
+        <>
+          <h1 className="text-2xl font-semibold tracking-tight text-brand sm:text-3xl">
+            {mode === "reset" ? t("setNewPasswordTitle") : t("otpTitle")}
+          </h1>
+          <div className="mt-6">
+            <FormSuccess>{mode === "reset" ? t("passwordUpdated") : t("accountVerified")}</FormSuccess>
+          </div>
+          <Link to="/student/login" replace className="btn mt-6 w-full">
+            {t("goToSignIn")}
+          </Link>
+        </>
+      )}
+    </StudentAuthLayout>
   );
 }

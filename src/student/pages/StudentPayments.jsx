@@ -64,13 +64,13 @@ export default function StudentPayments() {
       {submitted && (
         <div
           role="status"
-          className="mb-4 flex flex-wrap items-center justify-between gap-x-4 border border-success-border border-l-2 border-l-success bg-success-soft py-1 pr-1 pl-4 text-sm text-success"
+          className="mb-4 flex flex-wrap items-center justify-between gap-x-4 rounded-lg border border-success-border bg-success-soft py-1 pr-1 pl-4 text-sm text-success"
         >
           <p className="py-2">{t("slipSubmitted", { period: periodLabel(submitted) })}</p>
           <button
             type="button"
             onClick={() => setSubmitted(null)}
-            className="meta min-h-11 px-3 text-success transition-colors duration-150 hover:bg-success/10"
+            className="min-h-11 rounded-md px-3 text-sm font-medium text-success transition-colors duration-150 hover:bg-success/10"
           >
             {t("dismiss")}
           </button>
@@ -92,7 +92,7 @@ export default function StudentPayments() {
               <thead className="border-b border-hairline bg-paper">
                 <tr>
                   {COLUMNS.map((key) => (
-                    <th key={key} scope="col" className="meta px-5 py-3 font-normal">
+                    <th key={key} scope="col" className="px-5 py-3 text-xs font-semibold text-stone">
                       {t(key)}
                     </th>
                   ))}

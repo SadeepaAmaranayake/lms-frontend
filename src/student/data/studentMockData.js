@@ -3,6 +3,7 @@ export const students = [
     id: "student-001",
     fullName: "Test Student",
     phone: "0771234567",
+    email: "student@lessonflow.lk",
     grade: 10,
     school: "Test School",
     status: "active",
@@ -265,6 +266,22 @@ export function findStudentByPhone(phone) {
   const normalizedPhone = normalizePhone(phone);
   return students.find((student) => student.phone === normalizedPhone) ?? null;
 }
+
+/** Phone ("077 123 4567", "+94771234567") or email ("Student@LessonFlow.lk"). */
+export function findStudentByIdentifier(identifier) {
+  const value = String(identifier ?? "").trim();
+  if (value.includes("@")) {
+    const email = value.toLowerCase();
+    return students.find((student) => student.email?.toLowerCase() === email) ?? null;
+  }
+  return findStudentByPhone(value);
+}
+
+/**
+ * Prototype only: every mock account shares this password until
+ * POST /api/auth/login replaces the check in Backend Module 1.
+ */
+export const PROTOTYPE_STUDENT_PASSWORD = "student123";
 
 export function getStudentById(studentId) {
   return students.find((student) => student.id === studentId) ?? null;

@@ -51,13 +51,12 @@ export default function StudentPapers() {
       <div className="mt-6">
         <PageState state={visibleState} onRetry={() => setPageState("success")}>
           <ul className="surface-card">
-            {filteredRecords.map((paper, index) => (
+            {filteredRecords.map((paper) => (
               <MaterialCard
                 key={paper.id}
                 material={paper}
                 paymentStatus={student.paymentStatus}
                 type="Paper"
-                index={index}
                 onOpen={setPreviewing}
               />
             ))}
